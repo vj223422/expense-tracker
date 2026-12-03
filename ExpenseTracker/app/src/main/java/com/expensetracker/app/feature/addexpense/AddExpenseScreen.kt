@@ -161,10 +161,10 @@ private fun AddExpenseTopBar(
         }
         Text(
             text = when {
-                isEditMode && isIncome -> "Edit Received Amount"
-                isEditMode -> "Edit Expense"
-                isIncome -> "Add Received Amount"
-                else -> "Add Expense"
+                isEditMode && isIncome -> "Edit Bill"
+                isEditMode -> "Edit Bill"
+                isIncome -> "Add Bill"
+                else -> "Add Bill"
             },
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier
