@@ -2,21 +2,16 @@ package com.expensetracker.app.navigation
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,6 +22,7 @@ import com.expensetracker.app.data.prefs.AppPreferences
 import com.expensetracker.app.data.prefs.ThemeMode
 import com.expensetracker.app.feature.addexpense.AddExpenseScreen
 import com.expensetracker.app.feature.budgets.BudgetsScreen
+import com.expensetracker.app.feature.home.ModernHomeScreen
 import com.expensetracker.app.feature.transactions.TransactionsScreen
 import org.koin.compose.koinInject
 
@@ -51,32 +47,24 @@ fun ExpenseTrackerApp(
         val isAddBill = currentRoute == Destination.AddExpense.route
 
         Scaffold(
-            topBar = {
-                if (!isAddBill) {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                if (currentRoute == Destination.Budgets.route) "Monthly Budget" else "Bills",
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                        },
-                    )
-                }
-            },
+            containerColor = androidx.compose.ui.graphics.Color(0xFFF6F8FC),
             bottomBar = {
                 if (!isAddBill) {
-                    NavigationBar {
+                    NavigationBar(
+                        containerColor = androidx.compose.ui.graphics.Color.White,
+                        tonalElevation = 0.dp,
+                    ) {
                         NavigationBarItem(
-                            selected = currentRoute == Destination.Budgets.route,
+                            selected = currentRoute == Destination.Dashboard.route,
                             onClick = {
-                                navController.navigate(Destination.Budgets.route) {
+                                navController.navigate(Destination.Dashboard.route) {
                                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(Icons.Filled.AccountBalanceWallet, contentDescription = "Budget") },
-                            label = { Text("Budget") },
+                            icon = { Icon(Icons.Filled.Home, contentDescription = "Home") },
+                            label = { Text("Home") },
                         )
                         NavigationBarItem(
                             selected = currentRoute == Destination.Transactions.route,
@@ -90,30 +78,40 @@ fun ExpenseTrackerApp(
                             icon = { Icon(Icons.Filled.ReceiptLong, contentDescription = "Bills") },
                             label = { Text("Bills") },
                         )
-                    }
-                }
-            },
-            floatingActionButton = {
-                if (!isAddBill) {
-                    FloatingActionButton(
-                        onClick = { navController.navigate(Destination.AddExpense.routeForAdd()) },
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Add bill")
+                        NavigationBarItem(
+                            selected = currentRoute == Destination.Budgets.route,
+                            onClick = {
+                                navController.navigate(Destination.Budgets.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(Icons.Filled.CalendarMonth, contentDescription = "Month") },
+                            label = { Text("Month") },
+                        )
                     }
                 }
             },
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = Destination.Budgets.route,
-                modifier = Modifier,
+                startDestination = Destination.Dashboard.route,
+                modifier = androidx.compose.ui.Modifier.padding(innerPadding),
             ) {
-                composable(Destination.Budgets.route) { BudgetsScreen() }
+                composable(Destination.Dashboard.route) {
+                    ModernHomeScreen(
+                        onAddSpending = { navController.navigate(Destination.AddExpense.routeForAdd()) },
+                        onBillsClick = { navController.navigate(Destination.Transactions.route) },
+                        onMonthClick = { navController.navigate(Destination.Budgets.route) },
+                    )
+                }
                 composable(Destination.Transactions.route) {
                     TransactionsScreen(
                         onEditExpenseClick = { navController.navigate(Destination.AddExpense.routeForEdit(it)) },
                     )
                 }
+                composable(Destination.Budgets.route) { BudgetsScreen() }
                 composable(
                     route = Destination.AddExpense.route,
                     arguments = listOf(
