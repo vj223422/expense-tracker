@@ -1,276 +1,173 @@
 package com.expensetracker.app.feature.budgets
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.expensetracker.app.core.designsystem.AnimatedAmountText
-import com.expensetracker.app.core.designsystem.CategoryProgressRow
-import com.expensetracker.app.core.designsystem.EmptyState
-import com.expensetracker.app.core.designsystem.SectionHeader
-import com.expensetracker.app.core.theme.LocalExtendedColors
-import com.expensetracker.app.core.theme.LocalReducedMotion
-import com.expensetracker.app.core.theme.MotionDurations
-import com.expensetracker.app.core.theme.MotionEasing
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.core.util.parseAmountToMinorUnits
 import org.koin.androidx.compose.koinViewModel
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
 fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
+    var showEditBudget by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                is BudgetsEffect.ShowMessage -> snackbarHostState.showSnackbar(effect.message)
-            }
-        }
-    }
-
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { innerPadding ->
-        BudgetsContent(
-            uiState = uiState,
-            actions = viewModel,
-            modifier = Modifier.padding(innerPadding),
-        )
-    }
-}
-
-@Composable
-private fun BudgetsContent(
-    uiState: BudgetsUiState,
-    actions: BudgetsActions,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier = modifier.fillMaxSize()) {
-        if (uiState.isLoading) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                item(key = "overall_card") {
-                    OverallLimitCard(
-                        limitMinor = uiState.overallLimitMinor,
-                        spentMinor = uiState.overallSpentMinor,
-                        progress = uiState.overallProgress,
-                        onClick = actions::onEditOverall,
-                    )
-                }
-                item(key = "category_header") {
-                    SectionHeader(
-                        title = "Category limits",
-                        modifier = Modifier.padding(top = 20.dp, bottom = 4.dp),
-                    )
-                }
-                if (uiState.categorySpends.isEmpty()) {
-                    item(key = "empty_categories") {
-                        EmptyState(
-                            icon = Icons.Filled.Category,
-                            title = "No categories yet",
-                            message = "Add an expense to start tracking category budgets.",
-                        )
-                    }
-                } else {
-                    items(
-                        items = uiState.categorySpends,
-                        key = { it.category.name },
-                        contentType = { "category_row" },
-                    ) { categorySpend ->
-                        CategoryProgressRow(
-                            categorySpend = categorySpend,
-                            onClick = { actions.onEditCategory(categorySpend.category) },
-                            modifier = Modifier.animateItem(),
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    if (uiState.editingTarget != null) {
-        EditLimitDialog(uiState = uiState, actions = actions)
-    }
-}
-
-/** Mirrors CategoryProgressRow's color language for the one row that has no CategorySpend of
- * its own (the overall monthly limit spans every category). */
-@Composable
-private fun OverallLimitCard(
-    limitMinor: Long?,
-    spentMinor: Long,
-    progress: Float,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val extended = LocalExtendedColors.current
-    val reduceMotion = LocalReducedMotion.current
-    val targetProgress = progress.coerceIn(0f, 1f)
-    val animatedProgress by animateFloatAsState(
-        targetValue = targetProgress,
-        animationSpec = tween(
-            durationMillis = if (reduceMotion) 0 else MotionDurations.MEDIUM,
-            easing = MotionEasing.Standard,
-        ),
-        label = "overallProgress",
-    )
-    val barColor = when {
-        limitMinor == null -> MaterialTheme.colorScheme.primary
-        progress >= 1f -> extended.danger
-        progress >= 0.8f -> extended.warning
-        else -> extended.safe
-    }
-
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        MonthSelector(
+            monthText = uiState.selectedMonth.format(
+                DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()),
+            ),
+            onPrevious = viewModel::onPreviousMonth,
+            onNext = viewModel::onNextMonth,
+        )
+
         Column(
-            modifier = Modifier
-                .padding(20.dp)
-                .semantics(mergeDescendants = true) {},
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(text = "Overall monthly limit", style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                AnimatedAmountText(
-                    amountMinor = spentMinor,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f),
-                )
+            Text("Monthly budget", style = MaterialTheme.typography.titleMedium)
+            Text(
+                uiState.overallLimitMinor?.formatAsCurrency() ?: "Not set",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                "Spent: " + uiState.overallSpentMinor.formatAsCurrency(),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (uiState.overallLimitMinor != null) {
+                val remaining = uiState.overallLimitMinor - uiState.overallSpentMinor
                 Text(
-                    text = if (limitMinor != null) "of ${limitMinor.formatAsCurrency()}" else "Not set",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (remaining >= 0) "Remaining: " + remaining.formatAsCurrency()
+                    else "Over budget: " + (-remaining).formatAsCurrency(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (remaining >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            LinearProgressIndicator(
-                progress = { animatedProgress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(MaterialTheme.shapes.small),
-                color = barColor,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            )
+        }
+
+        Button(
+            onClick = { showEditBudget = true },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(if (uiState.overallLimitMinor == null) "Set Budget" else "Edit Budget")
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Bills are recorded from the Bills tab. This budget is saved separately for each month.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    if (showEditBudget) {
+        MonthlyBudgetDialog(
+            currentAmount = uiState.overallLimitMinor,
+            onDismiss = { showEditBudget = false },
+            onSave = {
+                viewModel.onSaveLimit(it)
+                showEditBudget = false
+            },
+            onClear = {
+                viewModel.onClearLimit()
+                showEditBudget = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun MonthSelector(
+    monthText: String,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        OutlinedButton(onClick = onPrevious) {
+            androidx.compose.material3.Icon(Icons.Filled.ChevronLeft, contentDescription = "Previous month")
+        }
+        Text(monthText, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        OutlinedButton(onClick = onNext) {
+            androidx.compose.material3.Icon(Icons.Filled.ChevronRight, contentDescription = "Next month")
         }
     }
 }
 
 @Composable
-private fun EditLimitDialog(
-    uiState: BudgetsUiState,
-    actions: BudgetsActions,
+private fun MonthlyBudgetDialog(
+    currentAmount: Long?,
+    onDismiss: () -> Unit,
+    onSave: (Long) -> Unit,
+    onClear: () -> Unit,
 ) {
-    val target = uiState.editingTarget ?: return
-    val currentLimitMinor = when (target) {
-        EditTarget.Overall -> uiState.overallLimitMinor
-        is EditTarget.Category -> {
-            val category = target.category
-            uiState.categorySpends.firstOrNull { it.category == category }?.limitMinor
-        }
+    var amountText by rememberSaveable(currentAmount) {
+        mutableStateOf(currentAmount?.let { String.format(Locale.US, "%.2f", it / 100.0) } ?: "")
     }
-    val title = when (target) {
-        EditTarget.Overall -> "Overall limit"
-        is EditTarget.Category -> target.category.displayName
-    }
-
-    var amountText by rememberSaveable(target) {
-        mutableStateOf(
-            currentLimitMinor?.let { String.format(Locale.US, "%.2f", it / 100.0) } ?: "",
-        )
-    }
-
-    val parsedMinor = amountText.parseAmountToMinorUnits()
-    val isValid = parsedMinor != null && parsedMinor > 0
+    val parsed = amountText.parseAmountToMinorUnits()
+    val valid = parsed != null && parsed > 0
 
     AlertDialog(
-        onDismissRequest = actions::onDismissEdit,
-        title = { Text(title) },
+        onDismissRequest = onDismiss,
+        title = { Text("Monthly budget") },
         text = {
             OutlinedTextField(
                 value = amountText,
                 onValueChange = { amountText = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Monthly limit") },
+                label = { Text("Budget amount") },
                 singleLine = true,
-                isError = amountText.isNotBlank() && !isValid,
-                supportingText = {
-                    if (amountText.isNotBlank() && !isValid) {
-                        Text("Enter an amount greater than zero")
-                    }
-                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
         },
         confirmButton = {
-            TextButton(
-                onClick = { parsedMinor?.let(actions::onSaveLimit) },
-                enabled = isValid,
-            ) {
+            TextButton(onClick = { parsed?.let(onSave) }, enabled = valid) {
                 Text("Save")
             }
         },
         dismissButton = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (currentLimitMinor != null) {
-                    TextButton(onClick = actions::onClearLimit) {
-                        Text("Clear limit")
-                    }
+            Row {
+                if (currentAmount != null) {
+                    TextButton(onClick = onClear) { Text("Clear") }
                 }
-                TextButton(onClick = actions::onDismissEdit) {
-                    Text("Cancel")
-                }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
             }
         },
     )
