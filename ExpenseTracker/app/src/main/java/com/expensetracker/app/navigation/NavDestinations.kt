@@ -44,8 +44,8 @@ data class BottomNavItem(
 
 val bottomNavItems = listOf(
     BottomNavItem(Destination.Dashboard, "Home", Icons.Filled.Home, Icons.Outlined.Home),
-    BottomNavItem(Destination.Transactions, "Transactions", Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
+    BottomNavItem(Destination.Transactions, "Bills", Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
     BottomNavItem(Destination.Insights, "Insights", Icons.Filled.BarChart, Icons.Outlined.BarChart),
-    BottomNavItem(Destination.Budgets, "Goals", Icons.Filled.TrackChanges, Icons.Outlined.TrackChanges),
+    BottomNavItem(Destination.Budgets, "Month", Icons.Filled.TrackChanges, Icons.Outlined.TrackChanges),
     BottomNavItem(Destination.More, "More", Icons.Filled.MoreHoriz, Icons.Outlined.MoreHoriz),
 )
