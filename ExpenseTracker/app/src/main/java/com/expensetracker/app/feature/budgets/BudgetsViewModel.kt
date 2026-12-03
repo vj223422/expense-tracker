@@ -40,7 +40,7 @@ class BudgetsViewModel(
                 expenseRepository.observeCategoryTotals(profileId, month),
                 editingTarget,
             ) { totals, editing ->
-                val spent = totals.fold(0L) { total, item -> total + item.totalMinor }
+                val spent = totals.values.sum()
                 val monthKey = month.toString()
                 val configured = appPreferences.isBudgetMonthConfigured(profileId, monthKey)
                 val storedBudget = appPreferences.getCycleBaseBudget(profileId, monthKey)
