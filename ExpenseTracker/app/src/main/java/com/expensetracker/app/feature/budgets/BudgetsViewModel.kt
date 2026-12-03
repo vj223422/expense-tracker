@@ -35,25 +35,27 @@ class BudgetsViewModel(
     val effects = _effects.receiveAsFlow()
 
     val uiState: StateFlow<BudgetsUiState> = activeProfileId.flatMapLatest { profileId ->
-        combine(
-            expenseRepository.observeCategoryTotals(profileId, selectedMonth.value),
-            selectedMonth,
-        ) { totals, month ->
-            val spent = totals.sumOf { it.totalMinor }
-            val configured = appPreferences.isBudgetMonthConfigured(profileId, month.toString())
-            val storedBudget = appPreferences.getCycleBaseBudget(profileId, month.toString())
-            val fallback = if (!configured) {
-                budgetRepository.observeLimits(profileId).first().firstOrNull { it.category == null }?.limitMinor
-            } else null
-            val limit = storedBudget ?: fallback
-            BudgetsUiState(
-                selectedMonth = month,
-                overallLimitMinor = limit,
-                overallSpentMinor = spent,
-                categorySpends = emptyList(),
-                isLoading = false,
-                editingTarget = editingTarget.value,
-            )
+        selectedMonth.flatMapLatest { month ->
+            combine(
+                expenseRepository.observeCategoryTotals(profileId, month),
+                editingTarget,
+            ) { totals, editing ->
+                val spent = totals.sumOf { it.totalMinor }
+                val monthKey = month.toString()
+                val configured = appPreferences.isBudgetMonthConfigured(profileId, monthKey)
+                val storedBudget = appPreferences.getCycleBaseBudget(profileId, monthKey)
+                val fallback = if (!configured) {
+                    budgetRepository.observeLimits(profileId).first().firstOrNull { it.category == null }?.limitMinor
+                } else null
+                BudgetsUiState(
+                    selectedMonth = month,
+                    overallLimitMinor = storedBudget ?: fallback,
+                    overallSpentMinor = spent,
+                    categorySpends = emptyList(),
+                    isLoading = false,
+                    editingTarget = editing,
+                )
+            }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BudgetsUiState())
 
@@ -62,8 +64,7 @@ class BudgetsViewModel(
     override fun onDismissEdit() { editingTarget.value = null }
 
     override fun onSaveLimit(limitMinor: Long) {
-        val target = editingTarget.value ?: return
-        if (target !is EditTarget.Overall) return
+        if (editingTarget.value !is EditTarget.Overall) return
         viewModelScope.launch {
             val profileId = activeProfileId.first()
             val month = selectedMonth.value.toString()
@@ -74,8 +75,7 @@ class BudgetsViewModel(
     }
 
     override fun onClearLimit() {
-        val target = editingTarget.value ?: return
-        if (target !is EditTarget.Overall) return
+        if (editingTarget.value !is EditTarget.Overall) return
         viewModelScope.launch {
             val profileId = activeProfileId.first()
             appPreferences.clearCycleBaseBudget(profileId, selectedMonth.value.toString())
