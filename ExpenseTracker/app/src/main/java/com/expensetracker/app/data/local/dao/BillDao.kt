@@ -33,4 +33,7 @@ interface BillDao {
 
     @Query("SELECT b.id FROM recurring_bills b LEFT JOIN bill_payments p ON p.billId = b.id AND p.month = :month WHERE b.profileId = :profileId AND b.active = 1 AND b.amountMinor = :amountMinor AND p.billId IS NULL")
     suspend fun findUnpaidExactAmount(profileId: Long, month: String, amountMinor: Long): List<Long>
+
+    @Query("SELECT matchedExpenseId FROM bill_payments WHERE month = :month AND matchedExpenseId IS NOT NULL AND billId IN (SELECT id FROM recurring_bills WHERE profileId = :profileId)")
+    fun observeMatchedExpenseIds(profileId: Long, month: String): Flow<List<Long>>
 }
