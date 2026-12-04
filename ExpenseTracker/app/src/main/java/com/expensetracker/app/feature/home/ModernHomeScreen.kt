@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.feature.dashboard.DashboardViewModel
+import com.expensetracker.app.feature.bills.BillsViewModel
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -56,12 +57,16 @@ fun ModernHomeScreen(
     onBillsClick: () -> Unit,
     onMonthClick: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
+    billsViewModel: BillsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val billsState by billsViewModel.state.collectAsStateWithLifecycle()
     val budget = state.effectiveBudgetMinor
     val remaining = state.remainingMinor ?: 0L
+    val reservedForBills = if (billsState.month == state.yearMonth) billsState.totalMinor else 0L
+    val spendableRemaining = (remaining - reservedForBills).coerceAtLeast(0L)
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
-    val dailyAllowance = if (daysLeft > 0) remaining / daysLeft else 0L
+    val dailyAllowance = spendableRemaining / daysLeft
     val progress = state.overallProgress.coerceIn(0f, 1f)
 
     LazyColumn(
@@ -138,7 +143,7 @@ fun ModernHomeScreen(
                         trackColor = BlueSoft,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MiniStat("Available", remaining.formatAsCurrency(), Mint, Modifier.weight(1f))
+                        MiniStat("After bills", spendableRemaining.formatAsCurrency(), Mint, Modifier.weight(1f))
                         MiniStat("Days left", daysLeft.toString(), Blue, Modifier.weight(1f))
                     }
                 }
