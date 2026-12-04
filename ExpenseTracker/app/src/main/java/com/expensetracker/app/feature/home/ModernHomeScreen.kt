@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.util.formatAsCurrency
@@ -145,7 +146,7 @@ fun ModernHomeScreen(
                         trackColor = BlueSoft,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MiniStat("After bills", spendableRemaining.formatAsCurrency(), Mint, Modifier.weight(1f))
+                        MiniStat("After bills", purse.formatAsCurrency(), Mint, Modifier.weight(1f))
                         MiniStat("Days left", daysLeft.toString(), Blue, Modifier.weight(1f))
                     }
                 }
