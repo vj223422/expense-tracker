@@ -36,14 +36,14 @@ class BudgetsViewModel(
 
     val uiState: StateFlow<BudgetsUiState> = activeProfileId.flatMapLatest { profileId ->
         selectedMonth.flatMapLatest { month ->
+            val monthKey = month.toString()
             combine(
                 expenseRepository.observeCategoryTotals(profileId, month),
                 editingTarget,
-            ) { totals, editing ->
+                appPreferences.cycleBaseBudget(profileId, monthKey),
+            ) { totals, editing, storedBudget ->
                 val spent = totals.values.sum()
-                val monthKey = month.toString()
                 val configured = appPreferences.isBudgetMonthConfigured(profileId, monthKey)
-                val storedBudget = appPreferences.getCycleBaseBudget(profileId, monthKey)
                 val fallback = if (!configured) {
                     budgetRepository.observeLimits(profileId).first().firstOrNull { it.category == null }?.limitMinor
                 } else null
