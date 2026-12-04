@@ -64,7 +64,6 @@ class BudgetsViewModel(
     override fun onDismissEdit() { editingTarget.value = null }
 
     override fun onSaveLimit(limitMinor: Long) {
-        if (editingTarget.value !is EditTarget.Overall) return
         viewModelScope.launch {
             val profileId = activeProfileId.first()
             val month = selectedMonth.value.toString()
@@ -75,7 +74,6 @@ class BudgetsViewModel(
     }
 
     override fun onClearLimit() {
-        if (editingTarget.value !is EditTarget.Overall) return
         viewModelScope.launch {
             val profileId = activeProfileId.first()
             appPreferences.clearCycleBaseBudget(profileId, selectedMonth.value.toString())
