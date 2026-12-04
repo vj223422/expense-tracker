@@ -2,6 +2,7 @@ package com.expensetracker.app.di
 
 import androidx.room.Room
 import com.expensetracker.app.data.local.ExpenseDatabase
+import com.expensetracker.app.feature.bills.BillsViewModel
 import com.expensetracker.app.feature.fuel.FuelTrackerViewModel
 import com.expensetracker.app.data.notification.NotificationHelper
 import com.expensetracker.app.data.prefs.AppPreferences
@@ -15,6 +16,7 @@ import com.expensetracker.app.data.repository.ProfileRepository
 import com.expensetracker.app.data.repository.ProfileRepositoryImpl
 import com.expensetracker.app.feature.addexpense.AddExpenseViewModel
 import com.expensetracker.app.feature.budgets.BudgetsViewModel
+import com.expensetracker.app.data.local.dao.BillDao
 import com.expensetracker.app.feature.dashboard.DashboardViewModel
 import com.expensetracker.app.feature.profileswitcher.ProfileSwitcherViewModel
 import com.expensetracker.app.feature.reminders.RemindersViewModel
@@ -27,7 +29,7 @@ import org.koin.dsl.module
 val databaseModule = module {
     single {
         Room.databaseBuilder(androidContext(), ExpenseDatabase::class.java, ExpenseDatabase.DATABASE_NAME)
-            .addMigrations(ExpenseDatabase.MIGRATION_1_2, ExpenseDatabase.MIGRATION_2_3, ExpenseDatabase.MIGRATION_3_4, ExpenseDatabase.MIGRATION_4_5, ExpenseDatabase.MIGRATION_5_6, ExpenseDatabase.MIGRATION_6_7, ExpenseDatabase.MIGRATION_7_8, ExpenseDatabase.MIGRATION_8_9, ExpenseDatabase.MIGRATION_9_10, ExpenseDatabase.MIGRATION_10_11, ExpenseDatabase.MIGRATION_11_12, ExpenseDatabase.MIGRATION_12_13)
+            .addMigrations(ExpenseDatabase.MIGRATION_1_2, ExpenseDatabase.MIGRATION_2_3, ExpenseDatabase.MIGRATION_3_4, ExpenseDatabase.MIGRATION_4_5, ExpenseDatabase.MIGRATION_5_6, ExpenseDatabase.MIGRATION_6_7, ExpenseDatabase.MIGRATION_7_8, ExpenseDatabase.MIGRATION_8_9, ExpenseDatabase.MIGRATION_9_10, ExpenseDatabase.MIGRATION_10_11, ExpenseDatabase.MIGRATION_11_12, ExpenseDatabase.MIGRATION_12_13, ExpenseDatabase.MIGRATION_13_14, ExpenseDatabase.MIGRATION_14_15)
             .fallbackToDestructiveMigrationOnDowngrade().build()
     }
     single { get<ExpenseDatabase>().expenseDao() }
@@ -37,6 +39,7 @@ val databaseModule = module {
     single { get<ExpenseDatabase>().reminderDao() }
     single { get<ExpenseDatabase>().noteDao() }
     single { get<ExpenseDatabase>().waterDao() }
+    single { get<ExpenseDatabase>().billDao() }
 }
 val dataModule = module {
     single { AppPreferences(androidContext()) }
@@ -50,6 +53,7 @@ val dataModule = module {
 }
 val viewModelModule = module {
     viewModel { DashboardViewModel(get(), get(), get(), get()) }
+    viewModel { BillsViewModel(get(), get()) }
     viewModel { TransactionsViewModel(get(), get(), get(), get()) }
     viewModel { (expenseId: Long?, initialIncome: Boolean) -> AddExpenseViewModel(get(), get(), get(), expenseId, initialIncome) }
     viewModel { BudgetsViewModel(get(), get(), get(), get()) }
