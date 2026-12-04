@@ -25,6 +25,7 @@ import com.expensetracker.app.data.prefs.AppPreferences
 import com.expensetracker.app.data.prefs.ThemeMode
 import com.expensetracker.app.feature.addexpense.AddExpenseScreen
 import com.expensetracker.app.feature.budgets.BudgetsScreen
+import com.expensetracker.app.feature.bills.BillsScreen
 import com.expensetracker.app.feature.home.ModernHomeScreen
 import com.expensetracker.app.feature.transactions.TransactionsScreen
 import org.koin.compose.koinInject
@@ -110,9 +111,7 @@ fun ExpenseTrackerApp(
                     )
                 }
                 composable(Destination.Transactions.route) {
-                    TransactionsScreen(
-                        onEditExpenseClick = { navController.navigate(Destination.AddExpense.routeForEdit(it)) },
-                    )
+                    BillsScreen()
                 }
                 composable(Destination.Budgets.route) { BudgetsScreen() }
                 composable(
