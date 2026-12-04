@@ -26,7 +26,7 @@ data class BillsState(val month: YearMonth = YearMonth.now(), val rows: List<Bil
 @OptIn(ExperimentalCoroutinesApi::class)
 class BillsViewModel(
     private val billDao: BillDao,
-    profiles: ProfileRepository
+    private val profiles: ProfileRepository
 ) : ViewModel() {
     private val month = MutableStateFlow(YearMonth.now())
     val state = profiles.observeActiveProfileId().filterNotNull().flatMapLatest { profileId ->
@@ -63,3 +63,5 @@ class BillsViewModel(
     fun delete(billId: Long) { viewModelScope.launch { billDao.deactivate(billId) } }
 
     private suspend fun profilesId(): Long? = profiles.observeActiveProfileId().first()
+
+}
