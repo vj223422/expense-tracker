@@ -134,11 +134,15 @@ class DashboardViewModel(
             val incomeMinor = expenseRepository.observeIncomeTotal(profileId, month).first()
             val carryForwardMinor = appPreferences.getCarryForward(profileId, month.toString())
             val baseBudgetMinor = (effectiveBudgetMinor - incomeMinor - carryForwardMinor).coerceAtLeast(0L)
+            // Persist the source-of-truth value before updating the Room flow.
+            // The dashboard recomputes when observeLimits emits; writing preferences
+            // afterwards could leave that recomputation reading the previous budget.
+            appPreferences.setCycleBaseBudget(profileId, month.toString(), baseBudgetMinor)
+            appPreferences.markBudgetMonthConfigured(profileId, month.toString())
             when (val result = budgetRepository.setLimit(profileId, null, baseBudgetMinor)) {
                 is BudgetSaveResult.Success -> {
-                    appPreferences.setCycleBaseBudget(profileId, month.toString(), baseBudgetMinor)
-                    appPreferences.markBudgetMonthConfigured(profileId, month.toString())
                     _showBudgetEditor.value = false
+                    _effects.send(DashboardEffect.ShowMessage("Monthly budget updated"))
                 }
                 is BudgetSaveResult.Error -> _effects.send(DashboardEffect.ShowError(result.message))
             }
