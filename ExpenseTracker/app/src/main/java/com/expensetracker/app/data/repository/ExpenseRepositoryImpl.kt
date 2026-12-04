@@ -4,8 +4,10 @@ import android.database.sqlite.SQLiteException
 import com.expensetracker.app.core.util.endEpochDay
 import com.expensetracker.app.core.util.startEpochDay
 import com.expensetracker.app.data.entity.ExpenseEntity
+import com.expensetracker.app.data.entity.BillPaymentEntity
 import com.expensetracker.app.data.entity.OVERALL_BUDGET_KEY
 import com.expensetracker.app.data.local.dao.BudgetLimitDao
+import com.expensetracker.app.data.local.dao.BillDao
 import com.expensetracker.app.data.local.dao.ExpenseDao
 import com.expensetracker.app.data.local.dao.FuelLogDao
 import com.expensetracker.app.data.model.Expense
@@ -23,7 +25,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
 
-class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao, private val budgetLimitDao: BudgetLimitDao, private val notificationHelper: NotificationHelper, private val appPreferences: AppPreferences, private val fuelLogDao: FuelLogDao, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) : ExpenseRepository {
+class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao, private val budgetLimitDao: BudgetLimitDao, private val notificationHelper: NotificationHelper, private val appPreferences: AppPreferences, private val fuelLogDao: FuelLogDao, private val billDao: BillDao, private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) : ExpenseRepository {
     override fun observeAllExpenses(profileId: Long): Flow<List<Expense>> = expenseDao.observeAll(profileId).map { it.map(ExpenseEntity::toDomain) }
     override fun observeExpensesForMonth(profileId: Long, yearMonth: YearMonth): Flow<List<Expense>> = expenseDao.observeBetween(profileId, yearMonth.startEpochDay, yearMonth.endEpochDay).map { it.map(ExpenseEntity::toDomain) }
     override fun observeExpensesForBudgetPeriod(profileId: Long, yearMonth: YearMonth): Flow<List<Expense>> = expenseDao.observeBudgetPeriod(profileId, yearMonth.toString()).map { it.map(ExpenseEntity::toDomain) }
@@ -41,11 +43,18 @@ class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao, private val budg
             expenseDao.insert(ExpenseEntity(profileId = profileId, amountMinor = amountMinor, category = category, note = note, isIncome = isIncome, budgetMonth = budgetMonth, budgetCycleStartEpochMillis = cycleStart, epochDay = date.toEpochDay(), createdAtEpochMillis = now))
         } catch (_: SQLiteException) { return@withContext AddExpenseResult.Error("Couldn't save transaction — local storage error.") }
         if (isIncome) {
-            // Income increases the effective budget. Reset the overall alert tier so the next
-            // expense is evaluated against the newly increased budget rather than the old tier.
             appPreferences.setLastNotifiedTier("${profileId}_${budgetMonth}_$OVERALL_BUDGET_KEY", AlertTier.NONE.ordinal)
             return@withContext AddExpenseResult.Success(emptyList(), expenseId)
         }
+        // Auto-mark a bill paid only when exactly one unpaid recurring bill has this amount.
+        // Ambiguous equal-amount bills are left untouched for the user to mark manually.
+        try {
+            val billMonth = YearMonth.from(date).toString()
+            val matches = billDao.findUnpaidExactAmount(profileId, billMonth, amountMinor)
+            if (matches.size == 1) {
+                billDao.markPaid(BillPaymentEntity(matches.single(), billMonth, now, expenseId))
+            }
+        } catch (_: SQLiteException) { /* Keep saving the expense even if bill matching fails. */ }
         val alerts = try { evaluateAndNotify(profileId, budgetMonth, category) } catch (_: SQLiteException) { emptyList() }
         AddExpenseResult.Success(alerts, expenseId)
     }
