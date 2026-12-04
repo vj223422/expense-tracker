@@ -7,6 +7,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.expensetracker.app.data.entity.BudgetLimitEntity
 import com.expensetracker.app.data.entity.ExpenseEntity
 import com.expensetracker.app.data.entity.FuelLogEntity
+import com.expensetracker.app.data.entity.RecurringBillEntity
+import com.expensetracker.app.data.entity.BillPaymentEntity
 import com.expensetracker.app.data.entity.WaterIntakeEntity
 import com.expensetracker.app.data.entity.WaterSettingsEntity
 import com.expensetracker.app.data.entity.NoteEntity
@@ -18,9 +20,10 @@ import com.expensetracker.app.data.local.dao.FuelLogDao
 import com.expensetracker.app.data.local.dao.NoteDao
 import com.expensetracker.app.data.local.dao.ProfileDao
 import com.expensetracker.app.data.local.dao.ReminderDao
+import com.expensetracker.app.data.local.dao.BillDao
 import com.expensetracker.app.data.local.dao.WaterDao
 
-@Database(entities = [ExpenseEntity::class, BudgetLimitEntity::class, ProfileEntity::class, ReminderEntity::class, NoteEntity::class, FuelLogEntity::class, WaterSettingsEntity::class, WaterIntakeEntity::class], version = 14, exportSchema = true)
+@Database(entities = [ExpenseEntity::class, BudgetLimitEntity::class, ProfileEntity::class, ReminderEntity::class, NoteEntity::class, FuelLogEntity::class, WaterSettingsEntity::class, WaterIntakeEntity::class, RecurringBillEntity::class, BillPaymentEntity::class], version = 15, exportSchema = true)
 abstract class ExpenseDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
     abstract fun fuelLogDao(): FuelLogDao
@@ -29,6 +32,7 @@ abstract class ExpenseDatabase : RoomDatabase() {
     abstract fun reminderDao(): ReminderDao
     abstract fun noteDao(): NoteDao
     abstract fun waterDao(): WaterDao
+    abstract fun billDao(): BillDao
 
     companion object {
         const val DATABASE_NAME = "expense_tracker.db"
@@ -113,11 +117,21 @@ abstract class ExpenseDatabase : RoomDatabase() {
             }
         }
 
+
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS recurring_bills (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, profileId INTEGER NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL, amountMinor INTEGER NOT NULL, dueDay INTEGER NOT NULL, active INTEGER NOT NULL, createdAtEpochMillis INTEGER NOT NULL, FOREIGN KEY(profileId) REFERENCES profiles(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_recurring_bills_profileId ON recurring_bills(profileId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS bill_payments (billId INTEGER NOT NULL, month TEXT NOT NULL, paidAtEpochMillis INTEGER NOT NULL, matchedExpenseId INTEGER, PRIMARY KEY(billId, month), FOREIGN KEY(billId) REFERENCES recurring_bills(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_bill_payments_month ON bill_payments(month)")
+            }
+        }
+
         fun allMigrations(): Array<Migration> = arrayOf(
             MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
             MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
             MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
-            MIGRATION_13_14
+            MIGRATION_13_14, MIGRATION_14_15
         )
 
     }
