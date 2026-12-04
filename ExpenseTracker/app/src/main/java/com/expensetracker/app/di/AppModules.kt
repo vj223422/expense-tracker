@@ -52,7 +52,7 @@ val dataModule = module {
     single<ProfileRepository> { ProfileRepositoryImpl(get(), get()) }
 }
 val viewModelModule = module {
-    viewModel { DashboardViewModel(get(), get(), get(), get()) }
+    viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
     viewModel { BillsViewModel(get(), get()) }
     viewModel { TransactionsViewModel(get(), get(), get(), get()) }
     viewModel { (expenseId: Long?, initialIncome: Boolean) -> AddExpenseViewModel(get(), get(), get(), expenseId, initialIncome) }
