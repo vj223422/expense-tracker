@@ -46,7 +46,7 @@ val dataModule = module {
     single { NotificationHelper(androidContext()) }
     single { ReminderScheduler(androidContext(), get()) }
     single { WaterReminderScheduler(androidContext()) }
-    single<ExpenseRepository> { ExpenseRepositoryImpl(get(), get(), get(), get(), get()) }
+    single<ExpenseRepository> { ExpenseRepositoryImpl(get(), get(), get(), get(), get(), get()) }
     single { com.expensetracker.app.data.repository.FuelRepository(get(), get(), get()) }
     single<BudgetRepository> { BudgetRepositoryImpl(get()) }
     single<ProfileRepository> { ProfileRepositoryImpl(get(), get()) }
