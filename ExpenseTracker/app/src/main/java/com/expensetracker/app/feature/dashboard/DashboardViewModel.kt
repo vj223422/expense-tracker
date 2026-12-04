@@ -3,6 +3,7 @@ package com.expensetracker.app.feature.dashboard
 import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.expensetracker.app.data.local.dao.BillDao
 import com.expensetracker.app.data.model.Expense
 import com.expensetracker.app.data.model.buildMonthlySummary
 import com.expensetracker.app.data.notification.toSnackbarMessage
@@ -34,6 +35,7 @@ class DashboardViewModel(
     private val budgetRepository: BudgetRepository,
     private val profileRepository: ProfileRepository,
     private val appPreferences: AppPreferences,
+    private val billDao: BillDao,
 ) : ViewModel(), DashboardActions {
     private val _effects = Channel<DashboardEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
@@ -64,7 +66,8 @@ class DashboardViewModel(
                 expenseRepository.observeExpensesForMonth(profileId, displayedMonth),
                 expenseRepository.observeAllExpenses(profileId),
                 selectedDate,
-            ) { monthly, calendarExpenses, allExpenses, selected ->
+                billDao.observeMatchedExpenseIds(profileId, displayedMonth.toString()),
+            ) { monthly, calendarExpenses, allExpenses, selected, matchedBillExpenseIds ->
                 val totals = monthly.totals
                 val limits = monthly.limits
                 val incomeTotal = monthly.incomeTotal
@@ -88,9 +91,11 @@ class DashboardViewModel(
                 val carryForward = appPreferences.getCarryForward(profileId, cycleMonth)
                 val cycleLimits = limits.filter { it.category != null } + com.expensetracker.app.data.model.BudgetLimit(null, baseBudget)
                 val summary = buildMonthlySummary(totals, cycleLimits)
+                val matchedBillIds = matchedBillExpenseIds.toSet()
+                val matchedBillSpend = calendarExpenses.filter { it.id in matchedBillIds && !it.isIncome }.sumOf { it.amountMinor }
                 DashboardUiState(
                     yearMonth = displayedMonth,
-                    totalSpentMinor = summary.totalSpentMinor,
+                    totalSpentMinor = (summary.totalSpentMinor - matchedBillSpend).coerceAtLeast(0L),
                     totalIncomeMinor = incomeTotal,
                     overallLimitMinor = baseBudget,
                     carryForwardMinor = carryForward,
@@ -101,7 +106,7 @@ class DashboardViewModel(
                         .sortedByDescending { it.createdAtEpochMillis }
                         .take(5),
                     selectedDate = selectedDay,
-                    selectedDaySpentMinor = calendarExpenses.filter { it.date == selectedDay && !it.isIncome }.sumOf { it.amountMinor },
+                    selectedDaySpentMinor = calendarExpenses.filter { it.date == selectedDay && !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
                     selectedDayExpenses = calendarExpenses.filter { it.date == selectedDay }
                         .sortedByDescending { it.createdAtEpochMillis },
                     allTimeSpentMinor = allExpenses.filterNot { it.isIncome }.sumOf { it.amountMinor },
