@@ -61,12 +61,14 @@ fun ModernHomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val billsState by billsViewModel.state.collectAsStateWithLifecycle()
-    val budget = state.effectiveBudgetMinor
-    val remaining = state.remainingMinor ?: 0L
+    // The purse is the month's base budget after reserving every recurring bill.
+    // Use the base budget (not income-inflated effective budget) to avoid counting
+    // received income twice in the home summary.
+    val monthlyBudget = state.overallLimitMinor ?: state.effectiveBudgetMinor ?: 0L
     val reservedForBills = if (billsState.month == state.yearMonth) billsState.totalMinor else 0L
-    val spendableRemaining = (remaining - reservedForBills).coerceAtLeast(0L)
+    val purse = (monthlyBudget - reservedForBills).coerceAtLeast(0L)
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
-    val dailyAllowance = spendableRemaining / daysLeft
+    val dailyAllowance = purse / daysLeft
     val progress = state.overallProgress.coerceIn(0f, 1f)
 
     LazyColumn(
@@ -121,7 +123,7 @@ fun ModernHomeScreen(
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SummaryCard("Monthly budget", budget?.formatAsCurrency() ?: "Set budget", Icons.Filled.Wallet, Modifier.weight(1f))
+                SummaryCard("Purse", purse.formatAsCurrency(), Icons.Filled.Wallet, Modifier.weight(1f))
                 SummaryCard("Spent", state.totalSpentMinor.formatAsCurrency(), Icons.Filled.ReceiptLong, Modifier.weight(1f))
             }
         }
@@ -190,12 +192,23 @@ private fun PaceMetric(label: String, value: String, modifier: Modifier) {
 @Composable
 private fun SummaryCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
     Surface(shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 1.dp, modifier = modifier) {
-        Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.fillMaxWidth().height(154.dp).padding(17.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Surface(shape = CircleShape, color = BlueSoft, modifier = Modifier.size(38.dp)) {
                 Box(contentAlignment = Alignment.Center) { Icon(icon, null, tint = Blue, modifier = Modifier.size(20.dp)) }
             }
             Text(label, style = MaterialTheme.typography.labelMedium, color = Muted)
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Text(
+                value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = Ink,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -214,7 +227,10 @@ private fun MiniStat(label: String, value: String, tint: Color, modifier: Modifi
 @Composable
 private fun ActionTile(label: String, description: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier) {
     Surface(onClick = onClick, shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 1.dp, modifier = modifier) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.fillMaxWidth().height(142.dp).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Surface(shape = CircleShape, color = BlueSoft, modifier = Modifier.size(42.dp)) {
                 Box(contentAlignment = Alignment.Center) { Icon(icon, null, tint = Blue, modifier = Modifier.size(21.dp)) }
             }
