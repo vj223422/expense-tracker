@@ -95,7 +95,7 @@ class DashboardViewModel(
                 val matchedBillSpend = calendarExpenses.filter { it.id in matchedBillIds && !it.isIncome }.sumOf { it.amountMinor }
                 DashboardUiState(
                     yearMonth = displayedMonth,
-                    totalSpentMinor = (summary.totalSpentMinor - matchedBillSpend).coerceAtLeast(0L),
+                    totalSpentMinor = calendarExpenses.filter { !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
                     totalIncomeMinor = incomeTotal,
                     overallLimitMinor = baseBudget,
                     carryForwardMinor = carryForward,
