@@ -56,10 +56,6 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showEditBudget by rememberSaveable { mutableStateOf(false) }
 
-    val remaining = uiState.overallLimitMinor?.minus(uiState.overallSpentMinor) ?: 0L
-    val days = uiState.selectedMonth.lengthOfMonth()
-    val daily = if (days > 0) remaining / days else 0L
-
     Column(
         modifier = Modifier.fillMaxSize().background(Page).padding(horizontal = 20.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -115,17 +111,6 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
             }
         }
 
-        Surface(shape = RoundedCornerShape(28.dp), color = Color.White, shadowElevation = 1.dp) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Daily spending starting point", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Navy)
-                Text("After the monthly amount is set, the app can use the month's days to calculate your daily pace.", style = MaterialTheme.typography.bodySmall, color = Muted)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SmallMetric("Available", remaining.formatAsCurrency(), Mint, Modifier.weight(1f))
-                    SmallMetric("Per day", daily.formatAsCurrency(), Blue, Modifier.weight(1f))
-                }
-            }
-        }
-
         Text(
             "Bills are managed separately in Bills. This keeps your fixed commitments and everyday spending visually distinct.",
             style = MaterialTheme.typography.bodySmall,
@@ -146,16 +131,6 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
                 showEditBudget = false
             },
         )
-    }
-}
-
-@Composable
-private fun SmallMetric(label: String, value: String, color: Color, modifier: Modifier) {
-    Surface(shape = RoundedCornerShape(20.dp), color = color.copy(alpha = .08f), modifier = modifier) {
-        Column(Modifier.padding(15.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Muted)
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = color)
-        }
     }
 }
 
