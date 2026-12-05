@@ -67,7 +67,11 @@ fun ModernHomeScreen(
     // received income twice in the home summary.
     val monthlyBudget = state.overallLimitMinor ?: state.effectiveBudgetMinor ?: 0L
     val reservedForBills = if (billsState.month == state.yearMonth) billsState.totalMinor else 0L
-    val purse = (monthlyBudget - reservedForBills).coerceAtLeast(0L)
+    // Starting purse is the monthly budget after reserving recurring bills.
+    val startingPurse = (monthlyBudget - reservedForBills).coerceAtLeast(0L)
+    // Show only spending up to the selected date; matched bill payments are already reserved above.
+    val spentTillDate = state.spentThroughSelectedDateMinor
+    val purse = (startingPurse - spentTillDate).coerceAtLeast(0L)
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
     val dailyAllowance = purse / daysLeft
     val progress = state.overallProgress.coerceIn(0f, 1f)
@@ -125,7 +129,7 @@ fun ModernHomeScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SummaryCard("Purse", purse.formatAsCurrency(), Icons.Filled.Wallet, Modifier.weight(1f))
-                SummaryCard("Spent", state.totalSpentMinor.formatAsCurrency(), Icons.Filled.ReceiptLong, Modifier.weight(1f))
+                SummaryCard("Spent", spentTillDate.formatAsCurrency(), Icons.Filled.ReceiptLong, Modifier.weight(1f))
             }
         }
 
