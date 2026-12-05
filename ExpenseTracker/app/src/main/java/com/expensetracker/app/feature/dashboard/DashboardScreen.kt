@@ -331,7 +331,6 @@ private fun QuickActions(onAddExpense: () -> Unit, onFuel: () -> Unit, onReminde
     val actions = listOf(
         Triple("Add Expense", Icons.Default.Add, onAddExpense),
         Triple("Fuel Tracker", Icons.Default.LocalGasStation, onFuel),
-        Triple("Water Reminder", Icons.Filled.WaterDrop, onReminders),
         Triple("Reminders", Icons.Outlined.NotificationsNone, onReminders),
         Triple("Reports", Icons.Default.BarChart, onInsights),
     )
