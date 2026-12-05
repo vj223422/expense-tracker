@@ -107,6 +107,8 @@ class DashboardViewModel(
                         .take(5),
                     selectedDate = selectedDay,
                     selectedDaySpentMinor = calendarExpenses.filter { it.date == selectedDay && !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
+                    // Cumulative non-bill spending from the first day of this budget month through the selected date.
+                    spentThroughSelectedDateMinor = calendarExpenses.filter { it.date <= selectedDay && !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
                     selectedDayExpenses = calendarExpenses.filter { it.date == selectedDay }
                         .sortedByDescending { it.createdAtEpochMillis },
                     allTimeSpentMinor = allExpenses.filterNot { it.isIncome }.sumOf { it.amountMinor },
