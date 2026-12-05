@@ -7,7 +7,6 @@ import com.expensetracker.app.feature.fuel.FuelTrackerViewModel
 import com.expensetracker.app.data.notification.NotificationHelper
 import com.expensetracker.app.data.prefs.AppPreferences
 import com.expensetracker.app.data.reminder.ReminderScheduler
-import com.expensetracker.app.data.reminder.WaterReminderScheduler
 import com.expensetracker.app.data.repository.BudgetRepository
 import com.expensetracker.app.data.repository.BudgetRepositoryImpl
 import com.expensetracker.app.data.repository.ExpenseRepository
@@ -45,7 +44,6 @@ val dataModule = module {
     single { AppPreferences(androidContext()) }
     single { NotificationHelper(androidContext()) }
     single { ReminderScheduler(androidContext(), get()) }
-    single { WaterReminderScheduler(androidContext()) }
     single<ExpenseRepository> { ExpenseRepositoryImpl(get(), get(), get(), get(), get(), get()) }
     single { com.expensetracker.app.data.repository.FuelRepository(get(), get(), get()) }
     single<BudgetRepository> { BudgetRepositoryImpl(get()) }
@@ -59,7 +57,7 @@ val viewModelModule = module {
     viewModel { BudgetsViewModel(get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get()) }
     viewModel { ProfileSwitcherViewModel(get()) }
-    viewModel { RemindersViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { RemindersViewModel(get(), get(), get(), get()) }
     viewModel { FuelTrackerViewModel(get(), get(), get()) }
 }
 val appModules = listOf(databaseModule, dataModule, viewModelModule)
