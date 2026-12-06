@@ -19,6 +19,7 @@ data class DashboardUiState(
     val selectedDate: LocalDate = LocalDate.now(),
     val selectedDaySpentMinor: Long = 0L,
     val spentThroughSelectedDateMinor: Long = 0L,
+    val purseSpentMinor: Long = 0L,
     val selectedDayExpenses: List<Expense> = emptyList(),
     val allTimeSpentMinor: Long = 0L,
     val allTimeIncomeMinor: Long = 0L,
