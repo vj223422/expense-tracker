@@ -59,19 +59,13 @@ fun ModernHomeScreen(
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val billsState by billsViewModel.state.collectAsStateWithLifecycle()
-    // The purse is the month's base budget after reserving every recurring bill.
-    // Use the base budget (not income-inflated effective budget) to avoid counting
-    // received income twice in the home summary.
     val monthlyBudget = state.overallLimitMinor ?: state.effectiveBudgetMinor ?: 0L
-    val reservedForBills = if (billsState.month == state.yearMonth) billsState.totalMinor else 0L
-    // Starting purse is the monthly budget after reserving recurring bills.
-    val startingPurse = (monthlyBudget - reservedForBills).coerceAtLeast(0L)
-    // Show only spending up to the selected date; matched bill payments are already reserved above.
-    val purse = (startingPurse - spentTillDate).coerceAtLeast(0L)
+    // All outgoing transactions, including rent and bills, reduce the purse exactly once.
+    val purseSpent = state.purseSpentMinor
+    val purse = (monthlyBudget - purseSpent).coerceAtLeast(0L)
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
     val dailyAllowance = purse / daysLeft
-    val progress = state.overallProgress.coerceIn(0f, 1f)
+    val progress = if (monthlyBudget > 0L) (purseSpent.toFloat() / monthlyBudget.toFloat()).coerceIn(0f, 1f) else 0f
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(Page),
@@ -126,7 +120,7 @@ fun ModernHomeScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SummaryCard("Purse", purse.formatAsCurrency(), Icons.Filled.Wallet, Modifier.weight(1f))
-                SummaryCard("Spent", spentTillDate.formatAsCurrency(), Icons.Filled.ReceiptLong, Modifier.weight(1f))
+                SummaryCard("Spent", purseSpent.formatAsCurrency(), Icons.Filled.ReceiptLong, Modifier.weight(1f))
             }
         }
 
@@ -147,7 +141,7 @@ fun ModernHomeScreen(
                         trackColor = BlueSoft,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MiniStat("After bills", purse.formatAsCurrency(), Mint, Modifier.weight(1f))
+                        MiniStat("Purse left", purse.formatAsCurrency(), Mint, Modifier.weight(1f))
                         MiniStat("Days left", daysLeft.toString(), Blue, Modifier.weight(1f))
                     }
                 }
