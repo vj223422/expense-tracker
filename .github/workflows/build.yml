@@ -2,7 +2,7 @@ name: Build debug APK
 
 on:
   push:
-    branches: [ main, fix/water-reminder-reliability, fix/calendar-continuous-scroll, feature/fintrack-reference-home ]
+    branches: [ main, fix/water-reminder-reliability, fix/calendar-continuous-scroll, feature/fintrack-reference-home, feature/home-spent-cap-budget-dialog ]
   workflow_dispatch:
 
 jobs:

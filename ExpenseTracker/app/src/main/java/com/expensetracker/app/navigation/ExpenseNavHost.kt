@@ -2,7 +2,6 @@ package com.expensetracker.app.navigation
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Icon
@@ -82,18 +81,6 @@ fun ExpenseTrackerApp(
                             icon = { Icon(Icons.Filled.ReceiptLong, contentDescription = "Bills") },
                             label = { Text("Bills") },
                         )
-                        NavigationBarItem(
-                            selected = currentRoute == Destination.Budgets.route,
-                            onClick = {
-                                navController.navigate(Destination.Budgets.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(Icons.Filled.CalendarMonth, contentDescription = "Month") },
-                            label = { Text("Month") },
-                        )
                     }
                 }
             },
@@ -107,7 +94,6 @@ fun ExpenseTrackerApp(
                     ModernHomeScreen(
                         onAddSpending = { navController.navigate(Destination.AddExpense.routeForAdd()) },
                         onBillsClick = { navController.navigate(Destination.Transactions.route) },
-                        onMonthClick = { navController.navigate(Destination.Budgets.route) },
                     )
                 }
                 composable(Destination.Transactions.route) {
