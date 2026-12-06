@@ -79,8 +79,8 @@ fun ExpenseTrackerApp(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(Icons.Filled.ReceiptLong, contentDescription = "Bills") },
-                            label = { Text("Bills") },
+                            icon = { Icon(Icons.Filled.ReceiptLong, contentDescription = "Transactions") },
+                            label = { Text("Transactions") },
                         )
                         NavigationBarItem(
                             selected = currentRoute == Destination.Budgets.route,
@@ -106,13 +106,16 @@ fun ExpenseTrackerApp(
                 composable(Destination.Dashboard.route) {
                     ModernHomeScreen(
                         onAddSpending = { navController.navigate(Destination.AddExpense.routeForAdd()) },
-                        onBillsClick = { navController.navigate(Destination.Transactions.route) },
+                        onBillsClick = { navController.navigate(Destination.Bills.route) },
                         onMonthClick = { navController.navigate(Destination.Budgets.route) },
                     )
                 }
                 composable(Destination.Transactions.route) {
-                    BillsScreen()
+                    TransactionsScreen(onEditExpenseClick = { expenseId ->
+                        navController.navigate(Destination.AddExpense.routeForEdit(expenseId))
+                    })
                 }
+                composable(Destination.Bills.route) { BillsScreen() }
                 composable(Destination.Budgets.route) { BudgetsScreen() }
                 composable(
                     route = Destination.AddExpense.route,
