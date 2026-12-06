@@ -31,7 +31,6 @@ val databaseModule = module {
     single { get<ExpenseDatabase>().expenseDao() }
     single { get<ExpenseDatabase>().budgetLimitDao() }
     single { get<ExpenseDatabase>().profileDao() }
-    single { get<ExpenseDatabase>().waterDao() }
     single { get<ExpenseDatabase>().billDao() }
 }
 val dataModule = module {
