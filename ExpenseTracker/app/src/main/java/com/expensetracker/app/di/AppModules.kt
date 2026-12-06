@@ -14,6 +14,7 @@ import com.expensetracker.app.data.repository.ProfileRepositoryImpl
 import com.expensetracker.app.feature.addexpense.AddExpenseViewModel
 import com.expensetracker.app.feature.budgets.BudgetsViewModel
 import com.expensetracker.app.data.local.dao.BillDao
+import com.expensetracker.app.data.local.dao.FuelLogDao
 import com.expensetracker.app.feature.dashboard.DashboardViewModel
 import com.expensetracker.app.feature.profileswitcher.ProfileSwitcherViewModel
 import com.expensetracker.app.feature.settings.SettingsViewModel
@@ -32,6 +33,8 @@ val databaseModule = module {
     single { get<ExpenseDatabase>().budgetLimitDao() }
     single { get<ExpenseDatabase>().profileDao() }
     single { get<ExpenseDatabase>().billDao() }
+    // Keep the legacy DAO registered: ExpenseRepository still uses it to clean up old fuel-linked records.
+    single<FuelLogDao> { get<ExpenseDatabase>().fuelLogDao() }
 }
 val dataModule = module {
     single { AppPreferences(androidContext()) }
