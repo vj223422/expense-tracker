@@ -77,16 +77,19 @@ class DashboardViewModel(
                 val cycleMonth = displayedMonth.toString()
                 val isActiveCycle = activeBudgetMonth == cycleMonth
                 val isConfiguredForMonth = appPreferences.isBudgetMonthConfigured(profileId, cycleMonth)
-                val baseBudget = if (isConfiguredForMonth) {
-                    appPreferences.getCycleBaseBudget(profileId, cycleMonth) ?: 0L
-                } else if (isActiveCycle) {
-                    // Legacy migration: keep the existing active-cycle budget, but never
-                    // reuse it for another month.
-                    appPreferences.getCycleBaseBudget(profileId, cycleMonth)
-                        ?: limits.firstOrNull { it.category == null }?.limitMinor
-                        ?: 0L
-                } else {
-                    0L
+                val storedCycleBudget = appPreferences.getCycleBaseBudget(profileId, cycleMonth)
+                val legacyMonthlyBudget = limits.firstOrNull { it.category == null }?.limitMinor
+                val baseBudget = when {
+                    // A zero/uninitialized cycle value must not hide a previously saved
+                    // monthly budget in Room. Prefer the positive legacy value during migration.
+                    isConfiguredForMonth && (storedCycleBudget ?: 0L) <= 0L ->
+                        legacyMonthlyBudget?.takeIf { it > 0L } ?: 0L
+                    isConfiguredForMonth -> storedCycleBudget ?: 0L
+                    isActiveCycle ->
+                        storedCycleBudget?.takeIf { it > 0L }
+                            ?: legacyMonthlyBudget?.takeIf { it > 0L }
+                            ?: 0L
+                    else -> 0L
                 }
                 val carryForward = appPreferences.getCarryForward(profileId, cycleMonth)
                 val cycleLimits = limits.filter { it.category != null } + com.expensetracker.app.data.model.BudgetLimit(null, baseBudget)
