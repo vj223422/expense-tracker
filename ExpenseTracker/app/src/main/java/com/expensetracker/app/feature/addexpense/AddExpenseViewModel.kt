@@ -26,7 +26,6 @@ import java.util.concurrent.ConcurrentHashMap
 class AddExpenseViewModel(
     private val expenseRepository: ExpenseRepository,
     private val profileRepository: ProfileRepository,
-    private val fuelRepository: com.expensetracker.app.data.repository.FuelRepository,
     private val expenseId: Long?,
     private val initialIncome: Boolean,
 ) : ViewModel(), AddExpenseActions {
@@ -193,11 +192,6 @@ class AddExpenseViewModel(
             return
         }
 
-        if (!state.isIncome && state.selectedCategory == ExpenseCategory.PETROL && !state.isEditMode && (state.fuelOdometerText.toDoubleOrNull() ?: -1.0) < 0.0) {
-            _uiState.update { it.copy(amountError = "Enter the starting odometer") }
-            return
-        }
-
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             val existing = loadedExpense
@@ -215,15 +209,6 @@ class AddExpenseViewModel(
                         note = noteToSave,
                         date = state.date,
                     ),
-                )
-            } else if (!state.isIncome && state.selectedCategory == ExpenseCategory.PETROL) {
-                fuelRepository.addFuel(
-                    profileId = profileId,
-                    date = state.date,
-                    liters = state.fuelLitersText.toDouble(),
-                    pricePerLiter = state.fuelPricePerLiterText.toDouble(),
-                    odometerKm = state.fuelOdometerText.toDouble(),
-                    note = noteToSave,
                 )
             } else {
                 expenseRepository.addExpense(
