@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 sealed class Destination(val route: String) {
     data object Dashboard : Destination("dashboard")
     data object Transactions : Destination("transactions")
+    data object Bills : Destination("bills")
     data object Insights : Destination("insights")
     data object Budgets : Destination("budgets")
     data object More : Destination("more")
@@ -44,7 +45,7 @@ data class BottomNavItem(
 
 val bottomNavItems = listOf(
     BottomNavItem(Destination.Dashboard, "Home", Icons.Filled.Home, Icons.Outlined.Home),
-    BottomNavItem(Destination.Transactions, "Bills", Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
+    BottomNavItem(Destination.Transactions, "Transactions", Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
     BottomNavItem(Destination.Insights, "Insights", Icons.Filled.BarChart, Icons.Outlined.BarChart),
     BottomNavItem(Destination.Budgets, "Month", Icons.Filled.TrackChanges, Icons.Outlined.TrackChanges),
     BottomNavItem(Destination.More, "More", Icons.Filled.MoreHoriz, Icons.Outlined.MoreHoriz),
