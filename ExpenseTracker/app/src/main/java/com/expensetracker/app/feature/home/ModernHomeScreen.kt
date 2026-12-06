@@ -58,7 +58,13 @@ fun ModernHomeScreen(
     }
 
     // Fixed bills are reserved once; everyday spending is deducted from the remaining cap.
-    val monthlyBudget = state.overallLimitMinor ?: 0L
+    // Prefer the budget editor's resolved month value (which includes the legacy
+    // Room fallback), then dashboard values while its flows finish loading.
+    val monthlyBudget = sequenceOf(
+        budgetState.overallLimitMinor,
+        state.overallLimitMinor,
+        state.effectiveBudgetMinor,
+    ).filterNotNull().firstOrNull { it > 0L } ?: 0L
     val reservedForBills = if (billsState.month == state.yearMonth) billsState.totalMinor else 0L
     val spentCap = (monthlyBudget - reservedForBills).coerceAtLeast(0L)
     val spentTillDate = state.spentThroughSelectedDateMinor
