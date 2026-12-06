@@ -59,8 +59,8 @@ fun TransactionsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Bills", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Navy)
-                Text("Your monthly commitments", style = MaterialTheme.typography.bodyMedium, color = Muted)
+                Text("Transactions", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Navy)
+                Text("Every expense and income, in one place", style = MaterialTheme.typography.bodyMedium, color = Muted)
             }
             Surface(shape = CircleShape, color = Blue, modifier = Modifier.size(44.dp)) {
                 IconButton(onClick = { /* parent FAB handles add */ }) {
@@ -99,7 +99,7 @@ fun TransactionsScreen(
         ) {
             Row(Modifier.padding(22.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Total this month", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = .62f))
+                    Text("Expenses this month", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = .62f))
                     Text(uiState.monthlyExpenseMinor.formatAsCurrency(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
                 Surface(shape = CircleShape, color = Color.White.copy(alpha = .10f), modifier = Modifier.size(52.dp)) {
@@ -111,8 +111,8 @@ fun TransactionsScreen(
         if (uiState.isEmpty) {
             EmptyState(
                 icon = Icons.Filled.ReceiptLong,
-                title = "No bills this month",
-                message = "Add your rent, loans, internet, grocery, maintenance, subscriptions or a custom bill.",
+                title = "No transactions this month",
+                message = "Your expenses and income will appear here as you add them.",
             )
         } else {
             LazyColumn(
@@ -121,6 +121,12 @@ fun TransactionsScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 uiState.expensesByDate.forEach { group ->
+                    item(key = "date-${group.date}") {
+                        Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(group.date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Navy, modifier = Modifier.weight(1f))
+                            Text(group.totalMinor.formatAsCurrency(), style = MaterialTheme.typography.labelLarge, color = Muted)
+                        }
+                    }
                     items(group.expenses, key = { it.id }) { expense ->
                         Surface(
                             shape = RoundedCornerShape(22.dp),
