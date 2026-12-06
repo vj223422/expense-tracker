@@ -67,7 +67,9 @@ fun ModernHomeScreen(
     ).filterNotNull().firstOrNull { it > 0L } ?: 0L
     val reservedForBills = if (billsState.month == state.yearMonth) billsState.totalMinor else 0L
     val spentCap = (monthlyBudget - reservedForBills).coerceAtLeast(0L)
-    val spentTillDate = state.spentThroughSelectedDateMinor
+    // Home has no date-range selector: purse must use the full current budget-month
+    // expense total, not the calendar's selected-date accumulator.
+    val spentTillDate = state.totalSpentMinor
     val purse = (spentCap - spentTillDate).coerceAtLeast(0L)
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
     // Allocate today's limit before subtracting today's spend, so it is not deducted twice.
@@ -140,7 +142,7 @@ fun ModernHomeScreen(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("PURSE", style = MaterialTheme.typography.labelSmall, color = Blue, fontWeight = FontWeight.Bold)
                         Text(purse.formatAsCurrency(), style = MaterialTheme.typography.headlineMedium, color = Navy, fontWeight = FontWeight.ExtraBold)
-                        Text("Spent cap − spent till date", style = MaterialTheme.typography.bodySmall, color = Muted)
+                        Text("Spent cap − spending this month", style = MaterialTheme.typography.bodySmall, color = Muted)
                     }
                     Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(46.dp)) {
                         Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.Wallet, null, tint = Blue, modifier = Modifier.size(22.dp)) }
