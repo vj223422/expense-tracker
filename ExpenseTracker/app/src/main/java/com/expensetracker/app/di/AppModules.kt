@@ -44,9 +44,9 @@ val viewModelModule = module {
     viewModel { DashboardViewModel(get(), get(), get(), get(), get()) }
     viewModel { BillsViewModel(get(), get()) }
     viewModel { TransactionsViewModel(get(), get(), get(), get()) }
-    viewModel { (expenseId: Long?, initialIncome: Boolean) -> AddExpenseViewModel(get(), get(), get(), expenseId, initialIncome) }
+    viewModel { (expenseId: Long?, initialIncome: Boolean) -> AddExpenseViewModel(get(), get(), expenseId, initialIncome) }
     viewModel { BudgetsViewModel(get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get()) }
     viewModel { ProfileSwitcherViewModel(get()) }
 }
 val appModules = listOf(databaseModule, dataModule, viewModelModule)
