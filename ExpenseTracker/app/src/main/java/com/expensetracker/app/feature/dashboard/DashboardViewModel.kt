@@ -113,7 +113,7 @@ class DashboardViewModel(
                     // Cumulative non-bill spending from the first day of this budget month through the selected date.
                     spentThroughSelectedDateMinor = calendarExpenses.filter { it.date <= selectedDay && !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
                     // Count every outgoing transaction (including rent and bill payments) from the previous month's final day through this month's final day.
-                    purseSpentMinor = allExpenses.filter { !it.isIncome && it.date >= displayedMonth.minusDays(1) && it.date <= displayedMonth.atEndOfMonth() }.sumOf { it.amountMinor },
+                    purseSpentMinor = allExpenses.filter { !it.isIncome && it.date >= displayedMonth.minusMonths(1).atEndOfMonth() && it.date <= displayedMonth.atEndOfMonth() }.sumOf { it.amountMinor },
                     selectedDayExpenses = calendarExpenses.filter { it.date == selectedDay }
                         .sortedByDescending { it.createdAtEpochMillis },
                     allTimeSpentMinor = allExpenses.filterNot { it.isIncome }.sumOf { it.amountMinor },
