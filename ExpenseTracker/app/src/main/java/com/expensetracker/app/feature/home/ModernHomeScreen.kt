@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.feature.dashboard.DashboardViewModel
-import com.expensetracker.app.feature.bills.BillsViewModel
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -58,7 +57,6 @@ fun ModernHomeScreen(
     onBillsClick: () -> Unit,
     onMonthClick: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
-    billsViewModel: BillsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val billsState by billsViewModel.state.collectAsStateWithLifecycle()
@@ -70,7 +68,6 @@ fun ModernHomeScreen(
     // Starting purse is the monthly budget after reserving recurring bills.
     val startingPurse = (monthlyBudget - reservedForBills).coerceAtLeast(0L)
     // Show only spending up to the selected date; matched bill payments are already reserved above.
-    val spentTillDate = state.spentThroughSelectedDateMinor
     val purse = (startingPurse - spentTillDate).coerceAtLeast(0L)
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
     val dailyAllowance = purse / daysLeft
