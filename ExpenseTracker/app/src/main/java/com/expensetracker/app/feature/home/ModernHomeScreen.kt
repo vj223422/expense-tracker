@@ -64,7 +64,9 @@ fun ModernHomeScreen(
     val spentTillDate = state.spentThroughSelectedDateMinor
     val purse = (spentCap - spentTillDate).coerceAtLeast(0L)
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
-    val perDayLimit = purse / daysLeft
+    // Allocate today's limit before subtracting today's spend, so it is not deducted twice.
+    val remainingBeforeToday = (purse + state.selectedDaySpentMinor).coerceAtLeast(0L)
+    val perDayLimit = remainingBeforeToday / daysLeft
     val perDayRemaining = (perDayLimit - state.selectedDaySpentMinor).coerceAtLeast(0L)
     val remainingPercentage = if (spentCap > 0L) (purse.toDouble() / spentCap.toDouble()).toFloat().coerceIn(0f, 1f) else 0f
 
