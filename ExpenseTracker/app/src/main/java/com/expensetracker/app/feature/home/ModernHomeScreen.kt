@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -68,26 +70,35 @@ fun ModernHomeScreen(
         contentPadding = PaddingValues(bottom = 116.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        // The gradient belongs to the page background, not to a standalone card.
+        // Full-bleed hero surface: the flat gradient now has a soft lifted edge,
+        // a subtle highlight rim and rounded lower corners, while staying integrated
+        // with the page (no inset card margins or separate card container).
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color(0xFF64121D),
-                                Color(0xFFB51E20),
-                                Color(0xFFE94320),
-                                background,
-                            ),
-                            startY = 0f,
-                            endY = 760f,
-                        )
-                    )
-                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp),
+                color = Color.Transparent,
+                shadowElevation = 24.dp,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0xFF50101C),
+                                    Color(0xFF9F1425),
+                                    Color(0xFFE52E1B),
+                                    Color(0xFFFF5B27),
+                                ),
+                                startY = 0f,
+                                endY = 900f,
+                            )
+                        )
+                        .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         modifier = Modifier.size(42.dp),
@@ -152,6 +163,7 @@ fun ModernHomeScreen(
                     )
                 }
             }
+        }
         }
 
         item {
