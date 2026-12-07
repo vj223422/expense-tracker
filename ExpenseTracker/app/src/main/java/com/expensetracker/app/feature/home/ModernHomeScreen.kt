@@ -65,11 +65,11 @@ fun ModernHomeScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(bottom = 116.dp),
+        contentPadding = PaddingValues(bottom = 176.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
         item {
-            Box(Modifier.fillMaxWidth().height(340.dp)) {
+            Box(Modifier.fillMaxWidth().height(278.dp)) {
                 FinanceWaveBackground(isLight, Modifier.fillMaxSize())
                 Column(
                     Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 16.dp),
@@ -89,7 +89,7 @@ fun ModernHomeScreen(
                     }
 
                     Column(
-                        Modifier.fillMaxWidth().padding(top = 26.dp).padding(horizontal = 12.dp),
+                        Modifier.fillMaxWidth().padding(top = 16.dp).padding(horizontal = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
@@ -122,7 +122,7 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Daily spending", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(state.selectedDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())), color = muted, style = MaterialTheme.typography.labelLarge)
@@ -143,7 +143,7 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Recurring Bills", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     TextButton(onClick = onBillsClick, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("View all  ›") }
@@ -157,11 +157,11 @@ fun ModernHomeScreen(
                             .then(Modifier),
                     ) {
                         bills.rows.sortedBy { it.bill.dueDay }.take(3).forEachIndexed { index, row ->
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val billIcon = if (row.bill.name.contains("internet", true) || row.bill.name.contains("wifi", true)) Icons.Default.Wifi else Icons.Default.Home
                                 val iconTint = if (index % 2 == 0) Color(0xFFD6A4FF) else Color(0xFFFF9A82)
-                                Surface(Modifier.size(48.dp), shape = CircleShape, color = iconTint.copy(alpha = .14f)) {
-                                    Box(contentAlignment = Alignment.Center) { Icon(billIcon, null, tint = iconTint, modifier = Modifier.size(25.dp)) }
+                                Surface(Modifier.size(40.dp), shape = CircleShape, color = iconTint.copy(alpha = .14f)) {
+                                    Box(contentAlignment = Alignment.Center) { Icon(billIcon, null, tint = iconTint, modifier = Modifier.size(21.dp)) }
                                 }
                                 Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
                                     Text(row.bill.name, color = foreground, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -169,7 +169,7 @@ fun ModernHomeScreen(
                                 }
                                 Text(row.bill.amountMinor.formatAsCurrency(), color = foreground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             }
-                            if (index < minOf(2, bills.rows.size - 1)) HorizontalDivider(Modifier.padding(start = 75.dp, end = 14.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .38f))
+                            if (index < minOf(2, bills.rows.size - 1)) HorizontalDivider(Modifier.padding(start = 65.dp, end = 12.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .38f))
                         }
                     }
                 }
@@ -202,8 +202,8 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
         drawRect(if (isLight) lightBase else darkBase)
         val wave = Path().apply {
             moveTo(0f, h * .43f)
-            cubicTo(w * .16f, h * .76f, w * .29f, h * .96f, w * .52f, h * .96f)
-            cubicTo(w * .78f, h * .96f, w * .88f, h * .76f, w, h * .42f)
+            cubicTo(w * .16f, h * .68f, w * .29f, h * .88f, w * .52f, h * .88f)
+            cubicTo(w * .78f, h * .88f, w * .88f, h * .68f, w, h * .42f)
             lineTo(w, 0f)
             lineTo(0f, 0f)
             close()
@@ -219,8 +219,8 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
         )
         val line = Path().apply {
             moveTo(0f, h * .43f)
-            cubicTo(w * .16f, h * .76f, w * .29f, h * .96f, w * .52f, h * .96f)
-            cubicTo(w * .78f, h * .96f, w * .88f, h * .76f, w, h * .42f)
+            cubicTo(w * .16f, h * .68f, w * .29f, h * .88f, w * .52f, h * .88f)
+            cubicTo(w * .78f, h * .88f, w * .88f, h * .68f, w, h * .42f)
         }
         drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFA33D), Color(0xFFFF4A2C))), style = Stroke(width = 15f), alpha = .12f)
         drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFC05A), Color(0xFFFF4A2C))), style = Stroke(width = 5f), alpha = .72f)
