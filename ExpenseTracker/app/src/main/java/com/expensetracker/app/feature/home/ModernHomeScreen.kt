@@ -1,5 +1,6 @@
 package com.expensetracker.app.feature.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,10 +10,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -20,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,259 +48,129 @@ fun ModernHomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val bills by billsViewModel.state.collectAsStateWithLifecycle()
-
     val budget = state.overallLimitMinor ?: state.effectiveBudgetMinor ?: 0L
-    // Purse includes every outgoing transaction from the previous month's final day
-    // through this month's final day. Recurring bill commitments remain a separate figure.
+    // Purse: all outgoing transactions in the agreed month window, including bill payments.
     val spent = state.purseSpentMinor
     val purse = budget - spent
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
     val dailyAllowance = purse.coerceAtLeast(0L) / daysLeft
-    // Keep the negative difference visible: zero-left alone hides how far over the limit
-    // the user has gone on the selected day.
     val dailyDifference = dailyAllowance - state.selectedDaySpentMinor
-    val dailyProgress = if (dailyAllowance > 0L) {
-        (state.selectedDaySpentMinor.toFloat() / dailyAllowance.toFloat()).coerceIn(0f, 1f)
-    } else if (state.selectedDaySpentMinor > 0L) 1f else 0f
+    val dailyProgress = if (dailyAllowance > 0L) (state.selectedDaySpentMinor.toFloat() / dailyAllowance.toFloat()).coerceIn(0f, 1f) else if (state.selectedDaySpentMinor > 0L) 1f else 0f
     val monthlyProgress = if (budget > 0L) (spent.toFloat() / budget.toFloat()).coerceIn(0f, 1f) else 0f
-    val background = MaterialTheme.colorScheme.background
     val foreground = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val accent = MaterialTheme.colorScheme.primary
-    val positive = Color(0xFF20B77A)
-    val negative = Color(0xFFFF777D)
+    val positive = Color(0xFF20D99A)
+    val negative = Color(0xFFFF7188)
+    val isLight = MaterialTheme.colorScheme.background.red > 0.5f
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(background),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = 116.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        // Full-bleed hero surface: the flat gradient now has a soft lifted edge,
-        // a subtle highlight rim and rounded lower corners, while staying integrated
-        // with the page (no inset card margins or separate card container).
         item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp),
-                color = Color.Transparent,
-                shadowElevation = 24.dp,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-            ) {
+            Box(Modifier.fillMaxWidth().height(386.dp)) {
+                FinanceWaveBackground(isLight, Modifier.fillMaxSize())
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFF50101C),
-                                    Color(0xFF9F1425),
-                                    Color(0xFFE52E1B),
-                                    Color(0xFFFF5B27),
-                                ),
-                                startY = 0f,
-                                endY = 900f,
-                            )
-                        )
-                        .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        modifier = Modifier.size(42.dp),
-                        shape = CircleShape,
-                        color = accent.copy(alpha = .16f),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text("₹", color = accent, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(Modifier.size(46.dp), shape = CircleShape, color = Color(0xFFD8F36A)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("₹", color = Color(0xFF25320C), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text("Good morning", color = Color.White.copy(alpha = .78f), style = MaterialTheme.typography.bodyMedium)
+                            Text("Your finances", color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Icon(Icons.Default.NotificationsNone, "Notifications", tint = Color.White, modifier = Modifier.size(27.dp))
                     }
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text("Good morning", color = muted, style = MaterialTheme.typography.bodySmall)
-                        Text(
-                            "Your finances",
-                            color = foreground,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Icon(
-                        Icons.Default.AccountBalanceWallet,
-                        contentDescription = "Budget",
-                        tint = accent,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
 
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(
-                        "SPENT THIS MONTH",
-                        color = Color.White.copy(alpha = .82f),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        spent.formatAsCurrency(),
-                        color = Color.White,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                    Text(
-                        "of ${budget.formatAsCurrency()} budget",
-                        color = Color.White.copy(alpha = .94f),
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                    LinearProgressIndicator(
-                        progress = { monthlyProgress },
-                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                        color = Color.White,
-                        trackColor = Color.White.copy(alpha = .24f),
-                    )
-                    Text(
-                        "${(monthlyProgress * 100).toInt()}% used  ·  $daysLeft days left",
-                        color = Color.White,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Column(
+                        Modifier.fillMaxWidth().padding(top = 26.dp).padding(horizontal = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Text("Spent this month", color = Color.White.copy(alpha = .92f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(spent.formatAsCurrency(), color = Color.White, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                        Text("of ${budget.formatAsCurrency()}", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(2.dp))
+                        Box(Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).background(Color.White.copy(alpha = .18f))) {
+                            Box(Modifier.fillMaxWidth(monthlyProgress).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xFFFFE1C8), Color.White))))
+                        }
+                        Text("${(monthlyProgress * 100).toInt()}% used  ·  $daysLeft days left", color = Color.White, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    }
                 }
             }
-        }
         }
 
         item {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 3.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Metric("Budget", budget.formatAsCurrency(), Icons.Default.AccountBalanceWallet, accent, Modifier.weight(1f))
-                Metric("Bills planned", bills.totalMinor.formatAsCurrency(), Icons.Default.CalendarMonth, Color(0xFFB56BE8), Modifier.weight(1f))
-                Metric("Spent", spent.formatAsCurrency(), Icons.Default.TrendingUp, Color(0xFFE65C59), Modifier.weight(1f))
-                Metric("Left", purse.formatAsCurrency(), Icons.Default.ReceiptLong, positive, Modifier.weight(1f))
+                Metric("Budget", budget.formatAsCurrency(), Icons.Default.AccountBalanceWallet, Color(0xFF20D99A), Modifier.weight(1f))
+                MetricDivider()
+                Metric("Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.CalendarMonth, Color(0xFFC875F5), Modifier.weight(1f))
+                MetricDivider()
+                Metric("Spent", spent.formatAsCurrency(), Icons.Default.TrendingUp, Color(0xFFFF5268), Modifier.weight(1f))
+                MetricDivider()
+                Metric("Left", purse.formatAsCurrency(), Icons.Default.ReceiptLong, Color(0xFF20D99A), Modifier.weight(1f))
             }
         }
 
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(11.dp),
-            ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Daily spending",
-                        modifier = Modifier.weight(1f),
-                        color = foreground,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        state.selectedDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())),
-                        color = muted,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+                    Text("Daily spending", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(state.selectedDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())), color = muted, style = MaterialTheme.typography.labelLarge)
                 }
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        dailyAllowance.formatAsCurrency(),
-                        color = accent,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
+                    Text(dailyAllowance.formatAsCurrency(), color = accent, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     Text(" / day", color = muted, modifier = Modifier.padding(start = 5.dp, bottom = 4.dp))
                     Spacer(Modifier.weight(1f))
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            "Spent ${state.selectedDaySpentMinor.formatAsCurrency()}",
-                            color = muted,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                        Text(
-                            if (dailyDifference >= 0L) "${dailyDifference.formatAsCurrency()} left"
-                            else "${(-dailyDifference).formatAsCurrency()} over",
-                            color = if (dailyDifference >= 0L) positive else negative,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
+                        Text("Spent ${state.selectedDaySpentMinor.formatAsCurrency()}", color = muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+                        Text(if (dailyDifference >= 0L) "${dailyDifference.formatAsCurrency()} left" else "${(-dailyDifference).formatAsCurrency()} over", color = if (dailyDifference >= 0L) positive else negative, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false)
                     }
                 }
-                LinearProgressIndicator(
-                    progress = { dailyProgress },
-                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
-                    color = if (dailyDifference >= 0L) accent else negative,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
+                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                    Box(Modifier.fillMaxWidth(dailyProgress).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xFFFF9A77), Color(0xFFFF536D)))))
+                }
             }
         }
 
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Recurring bills",
-                        modifier = Modifier.weight(1f),
-                        color = foreground,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    TextButton(onClick = onBillsClick, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
-                        Text("View all")
-                    }
+                    Text("Recurring Bills", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = onBillsClick, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("View all  ›") }
                 }
                 if (bills.rows.isEmpty()) {
-                    Text("No recurring bills added yet", color = muted, style = MaterialTheme.typography.bodyMedium)
+                    Text("No recurring bills added yet", color = muted)
                 } else {
-                    bills.rows.sortedBy { it.bill.dueDay }.take(3).forEachIndexed { index, row ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Surface(
-                                modifier = Modifier.size(32.dp),
-                                shape = CircleShape,
-                                color = accent.copy(alpha = .13f),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.Home, null, tint = accent, modifier = Modifier.size(17.dp))
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                            .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = .92f), MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .82f))))
+                            .then(Modifier),
+                    ) {
+                        bills.rows.sortedBy { it.bill.dueDay }.take(3).forEachIndexed { index, row ->
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                val billIcon = if (row.bill.name.contains("internet", true) || row.bill.name.contains("wifi", true)) Icons.Default.Wifi else Icons.Default.Home
+                                val iconTint = if (index % 2 == 0) Color(0xFFD6A4FF) else Color(0xFFFF9A82)
+                                Surface(Modifier.size(48.dp), shape = CircleShape, color = iconTint.copy(alpha = .14f)) {
+                                    Box(contentAlignment = Alignment.Center) { Icon(billIcon, null, tint = iconTint, modifier = Modifier.size(25.dp)) }
                                 }
+                                Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
+                                    Text(row.bill.name, color = foreground, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Due on ${row.bill.dueDay} ${monthAbbreviation(state.selectedDate.monthValue)}", color = muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                                }
+                                Text(row.bill.amountMinor.formatAsCurrency(), color = foreground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             }
-                            Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
-                                Text(
-                                    row.bill.name,
-                                    color = foreground,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    "Due ${row.bill.dueDay}${daySuffix(row.bill.dueDay)}",
-                                    color = muted,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            Text(
-                                row.bill.amountMinor.formatAsCurrency(),
-                                color = foreground,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        }
-                        if (index < minOf(2, bills.rows.size - 1)) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .38f))
+                            if (index < minOf(2, bills.rows.size - 1)) HorizontalDivider(Modifier.padding(start = 75.dp, end = 14.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .38f))
                         }
                     }
                 }
@@ -303,24 +178,13 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 25.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 26.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Top spending",
-                        modifier = Modifier.weight(1f),
-                        color = foreground,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    TextButton(onClick = onMonthClick, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
-                        Text("This month")
-                    }
+                    Text("Top Spending", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = onMonthClick, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("This Month  ⌄") }
                 }
                 if (state.categorySpends.isEmpty()) {
-                    Text("Your category spending will appear here", color = muted, style = MaterialTheme.typography.bodyMedium)
+                    Text("Your category spending will appear here", color = muted)
                 } else {
                     state.categorySpends.take(5).forEach { CategoryProgressRow(it, Modifier.fillMaxWidth()) }
                 }
@@ -330,45 +194,48 @@ fun ModernHomeScreen(
 }
 
 @Composable
-private fun Metric(
-    label: String,
-    value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: Color,
-    modifier: Modifier,
-) {
-    Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-        Text(
-            label,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            fontSize = 9.sp,
+private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val darkBase = Color(0xFF080913)
+        val lightBase = Color(0xFFFFF7F3)
+        drawRect(if (isLight) lightBase else darkBase)
+        val wave = Path().apply {
+            moveTo(0f, h * .43f)
+            cubicTo(w * .16f, h * .65f, w * .29f, h * .78f, w * .52f, h * .78f)
+            cubicTo(w * .78f, h * .78f, w * .88f, h * .67f, w, h * .42f)
+            lineTo(w, 0f)
+            lineTo(0f, 0f)
+            close()
+        }
+        drawPath(
+            wave,
+            Brush.verticalGradient(
+                if (isLight) listOf(Color(0xFF7C1325), Color(0xFFD52D24), Color(0xFFFF6B38))
+                else listOf(Color(0xFF150B1A), Color(0xFF4B0818), Color(0xFFB30F22), Color(0xFFFF481C)),
+                startY = 0f,
+                endY = h * .85f,
+            ),
         )
-        Text(
-            value,
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            fontSize = 10.sp,
-        )
+        val line = Path().apply {
+            moveTo(0f, h * .43f)
+            cubicTo(w * .16f, h * .65f, w * .29f, h * .78f, w * .52f, h * .78f)
+            cubicTo(w * .78f, h * .78f, w * .88f, h * .67f, w, h * .42f)
+        }
+        drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFA33D), Color(0xFFFF4A2C))), style = Stroke(width = 15f, pathEffect = PathEffect.cornerPathEffect(22f)), alpha = .12f)
+        drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFC05A), Color(0xFFFF4A2C))), style = Stroke(width = 5f), alpha = .72f)
+        drawPath(line, Color(0xFFFFB04B), style = Stroke(width = 1.5f), alpha = .9f)
     }
 }
 
-private fun daySuffix(day: Int): String = when {
-    day in 11..13 -> "th"
-    day % 10 == 1 -> "st"
-    day % 10 == 2 -> "nd"
-    day % 10 == 3 -> "rd"
-    else -> "th"
+@Composable
+private fun Metric(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, modifier: Modifier) {
+    Column(modifier.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(23.dp))
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
+        Text(value, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+    }
 }
+@Composable private fun MetricDivider() { Box(Modifier.width(1.dp).height(60.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = .42f))) }
+private fun monthAbbreviation(month: Int) = listOf("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec").getOrElse(month-1){" "}
