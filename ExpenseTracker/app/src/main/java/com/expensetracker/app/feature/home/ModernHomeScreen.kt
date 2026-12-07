@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -223,7 +222,7 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
             cubicTo(w * .16f, h * .65f, w * .29f, h * .78f, w * .52f, h * .78f)
             cubicTo(w * .78f, h * .78f, w * .88f, h * .67f, w, h * .42f)
         }
-        drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFA33D), Color(0xFFFF4A2C))), style = Stroke(width = 15f, pathEffect = PathEffect.cornerPathEffect(22f)), alpha = .12f)
+        drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFA33D), Color(0xFFFF4A2C))), style = Stroke(width = 15f), alpha = .12f)
         drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFC05A), Color(0xFFFF4A2C))), style = Stroke(width = 5f), alpha = .72f)
         drawPath(line, Color(0xFFFFB04B), style = Stroke(width = 1.5f), alpha = .9f)
     }
