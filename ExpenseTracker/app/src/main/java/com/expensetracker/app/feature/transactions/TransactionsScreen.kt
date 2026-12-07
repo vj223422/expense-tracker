@@ -1,5 +1,6 @@
-package com.expensetracker.app.feature.transactions
+package com.expensetracker.app
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,7 +27,7 @@ import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-@Composable fun TransactionsScreen(onEditExpenseClick:(Long)->Unit,viewModel:TransactionsViewModel=koinViewModel()){
+@Composable fun TransactionsScreen(onEditExpenseClick:(Long)->Unit,viewModel:com.expensetracker.app.feature.transactions.TransactionsViewModel=koinViewModel()){
  val state by viewModel.uiState.collectAsStateWithLifecycle();var type by remember{mutableStateOf("All")}
  val text=MaterialTheme.colorScheme.onBackground;val muted=MaterialTheme.colorScheme.onSurfaceVariant
  val groups=state.expensesByDate.mapNotNull{g->val rows=g.expenses.filter{when(type){"Expense"->!it.isIncome;"Income"->it.isIncome;else->true}};if(rows.isEmpty())null else g.copy(expenses=rows)}
@@ -33,6 +35,7 @@ import java.util.Locale
   Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
    Text("Transactions",color=text,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
    Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=viewModel::onPreviousMonth){Icon(Icons.Default.ChevronLeft,"Previous month")};Text(state.selectedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.getDefault())),Modifier.weight(1f),color=text,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis);IconButton(onClick=viewModel::onNextMonth){Icon(Icons.Default.ChevronRight,"Next month")}}
+   OutlinedTextField(value=state.searchQuery,onValueChange=viewModel::onSearchQueryChange,modifier=Modifier.fillMaxWidth(),singleLine=true,leadingIcon={Icon(Icons.Default.Search,null)},placeholder={Text("Search transactions")})
    Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("All","Expense","Income").forEach{label->FilterChip(selected=type==label,onClick={type=label},label={Text(label,maxLines=1)})}}
   }
   Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
@@ -47,7 +50,7 @@ import java.util.Locale
 }
 @Composable private fun TransactionRow(expense:Expense,onClick:()->Unit){
  val tint=if(expense.isIncome)Color(0xFF20B77A) else expense.category.color()
- Row(Modifier.fillMaxWidth().padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically){
+ Row(Modifier.fillMaxWidth().clickable(onClick=onClick).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically){
   Surface(Modifier.size(42.dp),shape=CircleShape,color=tint.copy(alpha=.14f)){Icon(expense.category.icon(),null,tint=tint,modifier=Modifier.padding(10.dp))}
   Column(Modifier.weight(1f).padding(horizontal=12.dp)){Text(expense.note.substringBefore(" [SMS]").ifBlank{expense.category.displayName},color=MaterialTheme.colorScheme.onBackground,style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis);Text(expense.category.displayName,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall,maxLines=1)}
   Text((if(expense.isIncome)"+" else "−")+expense.amountMinor.formatAsCurrency(),color=tint,style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)
