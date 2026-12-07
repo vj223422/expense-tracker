@@ -35,9 +35,9 @@ import org.koin.compose.koinInject
   val showDock=route==Destination.Dashboard.route||route==Destination.Transactions.route
   Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={if(showDock) Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom=9.dp),contentAlignment=Alignment.Center){
    Surface(shape=RoundedCornerShape(40.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.94f),shadowElevation=12.dp,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant.copy(alpha=.45f))){
-    Row(Modifier.padding(horizontal=13.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(22.dp)){
+    Row(Modifier.padding(horizontal=10.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(17.dp)){
      IconButton(onClick={nav.navigate(Destination.Dashboard.route){popUpTo(nav.graph.findStartDestination().id){saveState=true};launchSingleTop=true;restoreState=true}}){Icon(Icons.Default.Home,"Home",tint=if(route==Destination.Dashboard.route)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)}
-     FloatingActionButton(onClick={nav.navigate(Destination.AddExpense.routeForAdd())},shape=CircleShape,containerColor=Color(0xFFFF5A16),contentColor=Color.White,modifier=Modifier.size(56.dp)){Icon(Icons.Default.Add,"Add transaction")}
+     FloatingActionButton(onClick={nav.navigate(Destination.AddExpense.routeForAdd())},shape=CircleShape,containerColor=Color(0xFFFF5A16),contentColor=Color.White,modifier=Modifier.size(52.dp)){Icon(Icons.Default.Add,"Add transaction")}
      IconButton(onClick={nav.navigate(Destination.Transactions.route){popUpTo(nav.graph.findStartDestination().id){saveState=true};launchSingleTop=true;restoreState=true}}){Icon(Icons.Default.ReceiptLong,"Transactions",tint=if(route==Destination.Transactions.route)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)}
     }
    }
