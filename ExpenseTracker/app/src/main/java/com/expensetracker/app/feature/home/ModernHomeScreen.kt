@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,16 +64,31 @@ fun ModernHomeScreen(
     val negative = Color(0xFFFF7188)
     val isLight = MaterialTheme.colorScheme.background.red > 0.5f
 
+    // Responsive sizing based on the available device window.
+    val configuration = LocalConfiguration.current
+    val screenHeight = configuration.screenHeightDp.dp
+    val screenWidth = configuration.screenWidthDp.dp
+    val compactWidth = screenWidth < 360.dp
+    val compactHeight = screenHeight < 740.dp
+    val horizontalInset = when {
+        screenWidth < 350.dp -> 16.dp
+        screenWidth >= 600.dp -> 28.dp
+        else -> 20.dp
+    }
+    val heroHeight = (screenHeight.value * 0.30f).dp.coerceIn(224.dp, 286.dp)
+    val sectionGap = if (compactHeight) 10.dp else 16.dp
+    val metricFontSize = if (compactWidth) 10.sp else 12.sp
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(bottom = 176.dp),
+        contentPadding = PaddingValues(bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
         item {
-            Box(Modifier.fillMaxWidth().height(278.dp)) {
+            Box(Modifier.fillMaxWidth().height(heroHeight)) {
                 FinanceWaveBackground(isLight, Modifier.fillMaxSize())
                 Column(
-                    Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 16.dp),
+                    Modifier.fillMaxSize().padding(horizontal = horizontalInset).padding(top = if (compactHeight) 12.dp else 16.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -94,7 +110,7 @@ fun ModernHomeScreen(
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         Text("Spent this month", color = Color.White.copy(alpha = .92f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                        Text(spent.formatAsCurrency(), color = Color.White, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                        Text(spent.formatAsCurrency(), color = Color.White, style = if (compactWidth) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
                         Text("of ${budget.formatAsCurrency()}", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(2.dp))
                         Box(Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).background(Color.White.copy(alpha = .18f))) {
@@ -108,7 +124,7 @@ fun ModernHomeScreen(
 
         item {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 3.dp, bottom = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = if (compactWidth) 8.dp else 14.dp).padding(top = 3.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Metric("Budget", budget.formatAsCurrency(), Icons.Default.AccountBalanceWallet, Color(0xFF20D99A), Modifier.weight(1f))
@@ -122,7 +138,7 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = horizontalInset).padding(top = sectionGap), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Daily spending", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(state.selectedDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())), color = muted, style = MaterialTheme.typography.labelLarge)
@@ -143,7 +159,7 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = horizontalInset).padding(top = sectionGap), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Recurring Bills", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     TextButton(onClick = onBillsClick, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("View all  ›") }
@@ -167,7 +183,7 @@ fun ModernHomeScreen(
                                     Text(row.bill.name, color = foreground, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("Due on ${row.bill.dueDay} ${monthAbbreviation(state.selectedDate.monthValue)}", color = muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                                 }
-                                Text(row.bill.amountMinor.formatAsCurrency(), color = foreground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                Text(row.bill.amountMinor.formatAsCurrency(), color = foreground, style = if (compactWidth) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             }
                             if (index < minOf(2, bills.rows.size - 1)) HorizontalDivider(Modifier.padding(start = 65.dp, end = 12.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .38f))
                         }
@@ -177,7 +193,7 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 26.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = horizontalInset).padding(top = sectionGap + 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Top Spending", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     TextButton(onClick = onMonthClick, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("This Month  ⌄") }
@@ -233,7 +249,7 @@ private fun Metric(label: String, value: String, icon: androidx.compose.ui.graph
     Column(modifier.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(23.dp))
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
-        Text(value, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+        Text(value, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontSize = metricFontSize)
     }
 }
 @Composable private fun MetricDivider() { Box(Modifier.width(1.dp).height(60.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = .42f))) }
