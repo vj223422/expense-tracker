@@ -69,7 +69,7 @@ fun ModernHomeScreen(
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
         item {
-            Box(Modifier.fillMaxWidth().height(386.dp)) {
+            Box(Modifier.fillMaxWidth().height(340.dp)) {
                 FinanceWaveBackground(isLight, Modifier.fillMaxSize())
                 Column(
                     Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 16.dp),
@@ -122,7 +122,7 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Daily spending", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(state.selectedDate.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())), color = muted, style = MaterialTheme.typography.labelLarge)
@@ -143,7 +143,7 @@ fun ModernHomeScreen(
         }
 
         item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Recurring Bills", Modifier.weight(1f), color = foreground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     TextButton(onClick = onBillsClick, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("View all  ›") }
@@ -157,7 +157,7 @@ fun ModernHomeScreen(
                             .then(Modifier),
                     ) {
                         bills.rows.sortedBy { it.bill.dueDay }.take(3).forEachIndexed { index, row ->
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val billIcon = if (row.bill.name.contains("internet", true) || row.bill.name.contains("wifi", true)) Icons.Default.Wifi else Icons.Default.Home
                                 val iconTint = if (index % 2 == 0) Color(0xFFD6A4FF) else Color(0xFFFF9A82)
                                 Surface(Modifier.size(48.dp), shape = CircleShape, color = iconTint.copy(alpha = .14f)) {
@@ -202,8 +202,8 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
         drawRect(if (isLight) lightBase else darkBase)
         val wave = Path().apply {
             moveTo(0f, h * .43f)
-            cubicTo(w * .16f, h * .65f, w * .29f, h * .78f, w * .52f, h * .78f)
-            cubicTo(w * .78f, h * .78f, w * .88f, h * .67f, w, h * .42f)
+            cubicTo(w * .16f, h * .76f, w * .29f, h * .96f, w * .52f, h * .96f)
+            cubicTo(w * .78f, h * .96f, w * .88f, h * .76f, w, h * .42f)
             lineTo(w, 0f)
             lineTo(0f, 0f)
             close()
@@ -219,8 +219,8 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
         )
         val line = Path().apply {
             moveTo(0f, h * .43f)
-            cubicTo(w * .16f, h * .65f, w * .29f, h * .78f, w * .52f, h * .78f)
-            cubicTo(w * .78f, h * .78f, w * .88f, h * .67f, w, h * .42f)
+            cubicTo(w * .16f, h * .76f, w * .29f, h * .96f, w * .52f, h * .96f)
+            cubicTo(w * .78f, h * .96f, w * .88f, h * .76f, w, h * .42f)
         }
         drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFA33D), Color(0xFFFF4A2C))), style = Stroke(width = 15f), alpha = .12f)
         drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFC05A), Color(0xFFFF4A2C))), style = Stroke(width = 5f), alpha = .72f)
