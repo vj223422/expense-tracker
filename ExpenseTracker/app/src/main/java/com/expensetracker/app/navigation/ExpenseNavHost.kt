@@ -1,4 +1,5 @@
 package com.expensetracker.app.navigation
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -34,11 +36,13 @@ import org.koin.compose.koinInject
   val nav= rememberNavController();val entry by nav.currentBackStackEntryAsState();val route=entry?.destination?.route
   val showDock=route==Destination.Dashboard.route||route==Destination.Transactions.route
   Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={if(showDock) Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom=9.dp),contentAlignment=Alignment.Center){
-   Surface(shape=RoundedCornerShape(40.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.94f),shadowElevation=12.dp,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant.copy(alpha=.45f))){
-    Row(Modifier.padding(horizontal=13.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(22.dp)){
+   Surface(shape=RoundedCornerShape(40.dp),color=Color.Transparent,shadowElevation=18.dp,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant.copy(alpha=.62f))){
+    Box(Modifier.background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha=.94f),MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha=.88f),MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha=.94f))),RoundedCornerShape(40.dp))){
+    Row(Modifier.padding(horizontal=10.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(17.dp)){
      IconButton(onClick={nav.navigate(Destination.Dashboard.route){popUpTo(nav.graph.findStartDestination().id){saveState=true};launchSingleTop=true;restoreState=true}}){Icon(Icons.Default.Home,"Home",tint=if(route==Destination.Dashboard.route)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)}
-     FloatingActionButton(onClick={nav.navigate(Destination.AddExpense.routeForAdd())},shape=CircleShape,containerColor=Color(0xFFFF5A16),contentColor=Color.White,modifier=Modifier.size(56.dp)){Icon(Icons.Default.Add,"Add transaction")}
+     FloatingActionButton(onClick={nav.navigate(Destination.AddExpense.routeForAdd())},shape=CircleShape,containerColor=Color(0xFFFF5A16),contentColor=Color.White,modifier=Modifier.size(52.dp)){Icon(Icons.Default.Add,"Add transaction")}
      IconButton(onClick={nav.navigate(Destination.Transactions.route){popUpTo(nav.graph.findStartDestination().id){saveState=true};launchSingleTop=true;restoreState=true}}){Icon(Icons.Default.ReceiptLong,"Transactions",tint=if(route==Destination.Transactions.route)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)}
+    }
     }
    }
   }}){
