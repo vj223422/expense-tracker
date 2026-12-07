@@ -1,0 +1,39 @@
+package com.expensetracker.app.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.expensetracker.app.data.entity.RecurringBillEntity
+import com.expensetracker.app.data.entity.BillPaymentEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface BillDao {
+    @Query("SELECT * FROM recurring_bills WHERE profileId = :profileId AND active = 1 ORDER BY dueDay, name")
+    fun observeBills(profileId: Long): Flow<List<RecurringBillEntity>>
+
+    @Insert
+    suspend fun insert(bill: RecurringBillEntity): Long
+
+    @Query("UPDATE recurring_bills SET name = :name, category = :category, amountMinor = :amountMinor, dueDay = :dueDay WHERE id = :id")
+    suspend fun update(id: Long, name: String, category: String, amountMinor: Long, dueDay: Int)
+
+    @Query("UPDATE recurring_bills SET active = 0 WHERE id = :id")
+    suspend fun deactivate(id: Long)
+
+    @Query("SELECT * FROM bill_payments WHERE month = :month AND billId IN (SELECT id FROM recurring_bills WHERE profileId = :profileId)")
+    fun observePayments(profileId: Long, month: String): Flow<List<BillPaymentEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun markPaid(payment: BillPaymentEntity)
+
+    @Query("DELETE FROM bill_payments WHERE billId = :billId AND month = :month")
+    suspend fun markUnpaid(billId: Long, month: String)
+
+    @Query("SELECT b.id FROM recurring_bills b LEFT JOIN bill_payments p ON p.billId = b.id AND p.month = :month WHERE b.profileId = :profileId AND b.active = 1 AND b.amountMinor = :amountMinor AND p.billId IS NULL")
+    suspend fun findUnpaidExactAmount(profileId: Long, month: String, amountMinor: Long): List<Long>
+
+    @Query("SELECT matchedExpenseId FROM bill_payments WHERE month = :month AND matchedExpenseId IS NOT NULL AND billId IN (SELECT id FROM recurring_bills WHERE profileId = :profileId)")
+    fun observeMatchedExpenseIds(profileId: Long, month: String): Flow<List<Long>>
+}
