@@ -1,4 +1,4 @@
-package com.expensetracker.app
+package com.expensetracker.app.feature.transactions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,9 +38,9 @@ import java.util.Locale
    OutlinedTextField(value=state.searchQuery,onValueChange=viewModel::onSearchQueryChange,modifier=Modifier.fillMaxWidth(),singleLine=true,leadingIcon={Icon(Icons.Default.Search,null)},placeholder={Text("Search transactions")})
    Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("All","Expense","Income").forEach{label->FilterChip(selected=type==label,onClick={type=label},label={Text(label,maxLines=1)})}}
   }
-  Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
-   Column(Modifier.weight(1f)){Text("Spent this month",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyExpenseMinor.formatAsCurrency(),color=text,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}
-   Column(horizontalAlignment=Alignment.End){Text("Income",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyIncomeMinor.formatAsCurrency(),color=Color(0xFF20B77A),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}
+  Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+   Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Spent this month",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyExpenseMinor.formatAsCurrency(),color=text,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)};Column(horizontalAlignment=Alignment.End){Text("Income",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyIncomeMinor.formatAsCurrency(),color=Color(0xFF20B77A),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}}
+   Text("Purse left  "+state.monthlyRemainingMinor.formatAsCurrency(),color=if(state.monthlyRemainingMinor>=0L)Color(0xFF20B77A) else Color(0xFFE65C59),style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold)
   }
   if(groups.isEmpty()){Column(Modifier.fillMaxSize().padding(30.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Icon(Icons.Default.CalendarMonth,null,tint=muted,modifier=Modifier.size(42.dp));Text("No transactions found",color=text,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=12.dp));Text("Your income and expenses will appear here.",color=muted)}}
   else LazyColumn(Modifier.fillMaxWidth().weight(1f),contentPadding=PaddingValues(start=20.dp,top=6.dp,end=20.dp,bottom=112.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
