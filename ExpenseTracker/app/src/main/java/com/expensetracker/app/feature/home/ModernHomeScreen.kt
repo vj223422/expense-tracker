@@ -219,8 +219,8 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
         )
         val line = Path().apply {
             moveTo(0f, h * .43f)
-            cubicTo(w * .16f, h * .76f, w * .29f, h * .96f, w * .52f, h * .96f)
-            cubicTo(w * .78f, h * .96f, w * .88f, h * .76f, w, h * .42f)
+            cubicTo(w * .16f, h * .68f, w * .29f, h * .88f, w * .52f, h * .88f)
+            cubicTo(w * .78f, h * .88f, w * .88f, h * .68f, w, h * .42f)
         }
         drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFA33D), Color(0xFFFF4A2C))), style = Stroke(width = 15f), alpha = .12f)
         drawPath(line, Brush.horizontalGradient(listOf(Color(0xFFFF6B32), Color(0xFFFFC05A), Color(0xFFFF4A2C))), style = Stroke(width = 5f), alpha = .72f)
