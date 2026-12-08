@@ -269,7 +269,7 @@ fun ModernHomeScreen(
                     Box(
                         Modifier.fillMaxWidth(dailyProgress).fillMaxHeight().clip(CircleShape)
                             .background(
-                                if (dailyDifference < 0L) negative
+                                if (dailyDifference < 0L) Brush.horizontalGradient(listOf(negative, negative))
                                 else Brush.horizontalGradient(listOf(Color(0xFFFF9A77), Color(0xFFFF536D))),
                             ),
                     )
@@ -281,7 +281,7 @@ fun ModernHomeScreen(
             val billListState = rememberLazyListState()
             val scope = rememberCoroutineScope()
             val sortedBills = remember(bills.rows) { bills.rows.sortedBy { it.bill.dueDay } }
-            val activeIndex by remember {
+            val activeIndex by remember(billListState, sortedBills.size) {
                 derivedStateOf { billListState.firstVisibleItemIndex.coerceIn(0, (sortedBills.size - 1).coerceAtLeast(0)) }
             }
 
