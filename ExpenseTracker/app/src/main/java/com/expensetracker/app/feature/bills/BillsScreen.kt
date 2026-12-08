@@ -47,7 +47,8 @@ import java.util.Locale
 
 @Composable
 fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
-    val state by viewModel.state.collectAsStateWithLifecycle()\n    val isDark = MaterialTheme.colorScheme.background == backgroundDark
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val isDark = MaterialTheme.colorScheme.background == backgroundDark
     var showAdd by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
