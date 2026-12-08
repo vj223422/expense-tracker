@@ -193,7 +193,7 @@ fun ModernHomeScreen(
                         ) {
                             Box(
                                 Modifier.fillMaxWidth(monthlyProgress).fillMaxHeight().clip(CircleShape)
-                                    .background(Brush.horizontalGradient(listOf(Color(0xFFFFD8BE), Color(0xFFFFF1E6)))),
+                                    .background(Brush.horizontalGradient(if (isDark) listOf(darkAccentSoft, darkAccent) else listOf(Color(0xFFFFD8BE), Color(0xFFFFF1E6)))),
                             )
                         }
                         Text(
@@ -477,7 +477,7 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        drawRect(if (isLight) Color(0xFF2D1014) else Color(0xFF17070D))
+        drawRect(if (isLight) Color(0xFF2D1014) else Color(0xFF17191D))
         val rim = Path().apply {
             moveTo(0f, h * .88f)
             cubicTo(w * .18f, h * .91f, w * .34f, h * .94f, w * .50f, h * .94f)
@@ -492,10 +492,10 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
         val gradient = if (isLight) {
             listOf(Color(0xFF54100E), Color(0xFF9E1B0D), Color(0xFFE83A08), Color(0xFFFF6A16))
         } else {
-            listOf(Color(0xFF17070D), Color(0xFF5C0710), Color(0xFFB51A0B), Color(0xFFF04408))
+            listOf(Color(0xFF17191D), Color(0xFF22262C), Color(0xFF493629), Color(0xFFB9783F))
         }
         drawPath(fill, Brush.verticalGradient(gradient, startY = 0f, endY = h))
-        val edge = Brush.horizontalGradient(listOf(Color(0xFFFFA64D), Color(0xFFFF5A1F), Color(0xFFFFB15C)))
+        val edge = Brush.horizontalGradient(if (isLight) listOf(Color(0xFFFFA64D), Color(0xFFFF5A1F), Color(0xFFFFB15C)) else listOf(Color(0xFFD99555), Color(0xFFB9783F), Color(0xFFD99555)))
         drawPath(rim, edge, style = Stroke(width = 14f), alpha = .10f)
         drawPath(rim, edge, style = Stroke(width = 5f), alpha = .22f)
         drawPath(rim, edge, style = Stroke(width = 2f), alpha = .95f)
