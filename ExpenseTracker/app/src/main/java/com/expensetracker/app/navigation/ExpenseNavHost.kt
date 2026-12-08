@@ -47,7 +47,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                 if (showDock) {
                     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 14.dp), contentAlignment = Alignment.Center) {
                         Surface(
-                            modifier = Modifier.fillMaxWidth().widthIn(max = 300.dp).padding(horizontal = 24.dp).height(58.dp),
+                            modifier = Modifier.fillMaxWidth(0.5f).widthIn(max = 300.dp).height(58.dp),
                             shape = RoundedCornerShape(999.dp),
                             color = Color.Transparent,
                             shadowElevation = 18.dp,
