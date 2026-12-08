@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.designsystem.color
 import com.expensetracker.app.core.designsystem.icon
@@ -85,7 +86,7 @@ fun TransactionsScreen(
     val muted = if (isDark) darkTextMuted else colors.onSurfaceVariant
     val page = if (isDark) darkBackground else colors.background
     val card = if (isDark) darkSurface else colors.surface
-    val elevated = if (isDark) darkSurfaceElevated else colors.surfaceContainerLow
+    val elevated = if (isDark) darkSurfaceElevated else colors.surfaceVariant
     val outline = if (isDark) darkOutline else colors.outlineVariant
     val positive = if (isDark) darkSuccess else Color(0xFF16845C)
     val negative = if (isDark) darkError else colors.error
@@ -132,7 +133,6 @@ fun TransactionsScreen(
 
                     MonthSelector(
                         month = state.selectedMonth,
-                        isDark = isDark,
                         surface = card,
                         outline = outline,
                         foreground = foreground,
@@ -148,7 +148,6 @@ fun TransactionsScreen(
                         purse = state.monthlyRemainingMinor,
                         isDark = isDark,
                         surface = card,
-                        elevatedSurface = elevated,
                         outline = outline,
                         foreground = foreground,
                         secondary = secondary,
@@ -201,12 +200,6 @@ fun TransactionsScreen(
                                     selectedContainerColor = accentContainer,
                                     selectedLabelColor = accent,
                                     labelColor = secondary,
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = type == label,
-                                    borderColor = outline,
-                                    selectedBorderColor = outline,
                                 ),
                             )
                         }
@@ -303,7 +296,6 @@ fun TransactionsScreen(
 @Composable
 private fun MonthSelector(
     month: YearMonth,
-    isDark: Boolean,
     surface: Color,
     outline: Color,
     foreground: Color,
@@ -358,7 +350,6 @@ private fun MonthlySummaryCard(
     purse: Long,
     isDark: Boolean,
     surface: Color,
-    elevatedSurface: Color,
     outline: Color,
     foreground: Color,
     secondary: Color,
@@ -417,7 +408,8 @@ private fun MonthlySummaryCard(
             HorizontalDivider(color = outline.copy(alpha = if (isDark) 0.75f else 0.65f))
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val compact = maxWidth < 340.dp
+                val fontScale = LocalDensity.current.fontScale
+                val compact = maxWidth < 380.dp || fontScale > 1.15f
                 if (compact) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
