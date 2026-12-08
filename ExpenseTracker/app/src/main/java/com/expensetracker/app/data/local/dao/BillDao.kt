@@ -36,4 +36,22 @@ interface BillDao {
 
     @Query("SELECT matchedExpenseId FROM bill_payments WHERE month = :month AND matchedExpenseId IS NOT NULL AND billId IN (SELECT id FROM recurring_bills WHERE profileId = :profileId)")
     fun observeMatchedExpenseIds(profileId: Long, month: String): Flow<List<Long>>
+
+    /**
+     * One row per settled bill occurrence. If a payment is linked to an expense,
+     * use the actual transaction amount; manual Paid toggles fall back to the
+     * recurring bill amount so they are still reflected in total spending.
+     */
+    @Query("""
+        SELECT
+            b.id AS billId,
+            b.amountMinor AS reservedAmountMinor,
+            COALESCE(e.amountMinor, b.amountMinor) AS paidAmountMinor,
+            p.paidAtEpochMillis AS paidAtEpochMillis
+        FROM bill_payments p
+        INNER JOIN recurring_bills b ON b.id = p.billId
+        LEFT JOIN expenses e ON e.id = p.matchedExpenseId AND e.profileId = b.profileId
+        WHERE b.profileId = :profileId AND p.month = :month
+    """)
+    fun observeBillSpends(profileId: Long, month: String): Flow<List<BillSpend>>
 }
