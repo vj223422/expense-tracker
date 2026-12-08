@@ -30,7 +30,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.expensetracker.app.core.theme.darkAccent\nimport com.expensetracker.app.core.theme.darkBackground\nimport com.expensetracker.app.core.theme.darkError\nimport com.expensetracker.app.core.theme.darkSuccess\nimport com.expensetracker.app.core.theme.darkSurface\nimport com.expensetracker.app.core.theme.darkSurfaceElevated\nimport com.expensetracker.app.core.theme.darkTextMuted\nimport com.expensetracker.app.core.theme.darkTextPrimary\nimport com.expensetracker.app.core.theme.darkTextSecondary\nimport com.expensetracker.app.core.theme.darkWarning\nimport com.expensetracker.app.core.util.formatAsCurrency
+import com.expensetracker.app.core.theme.darkAccent
+import com.expensetracker.app.core.theme.darkBackground
+import com.expensetracker.app.core.theme.darkError
+import com.expensetracker.app.core.theme.darkSuccess
+import com.expensetracker.app.core.theme.darkSurface
+import com.expensetracker.app.core.theme.darkSurfaceElevated
+import com.expensetracker.app.core.theme.darkTextMuted
+import com.expensetracker.app.core.theme.darkTextPrimary
+import com.expensetracker.app.core.theme.darkTextSecondary
+import com.expensetracker.app.core.theme.darkWarning
+import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.core.util.parseAmountToMinorUnits
 import com.expensetracker.app.feature.bills.BillRow
 import com.expensetracker.app.feature.bills.BillsViewModel
