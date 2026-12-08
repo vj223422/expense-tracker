@@ -60,7 +60,8 @@ private val Muted = Color(0xFF667085)
 
 @Composable
 fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()\n    val isDark = MaterialTheme.colorScheme.background == backgroundDark
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isDark = MaterialTheme.colorScheme.background == backgroundDark
     var showEditBudget by rememberSaveable { mutableStateOf(false) }
 
     Column(
