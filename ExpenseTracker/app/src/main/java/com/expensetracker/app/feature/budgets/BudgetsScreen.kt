@@ -87,7 +87,7 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Navy,
+                    color = if (isDark) darkTextPrimary else Navy,
                 )
             }
             IconButton(onClick = viewModel::onNextMonth) { Icon(Icons.Filled.ChevronRight, "Next month") }
@@ -95,7 +95,7 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
 
         Surface(shape = RoundedCornerShape(30.dp), color = if (isDark) darkSurface else Navy, shadowElevation = 4.dp) {
             Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                Text("MONTHLY BUDGET", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .62f), fontWeight = FontWeight.Bold)
+                Text("MONTHLY BUDGET", style = MaterialTheme.typography.labelSmall, color = if (isDark) darkTextSecondary else Color.White.copy(alpha = .62f), fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         uiState.overallLimitMinor?.formatAsCurrency() ?: "Not set",
@@ -105,7 +105,7 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { showEditBudget = true }) {
-                        Icon(Icons.Filled.Edit, "Edit budget", tint = Color.White)
+                        Icon(Icons.Filled.Edit, "Edit budget", tint = if (isDark) darkTextPrimary else Color.White)
                     }
                 }
                 Button(
