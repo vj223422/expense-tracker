@@ -310,10 +310,10 @@ private fun BillEditorDialog(
     val parsed = amount.parseAmountToMinorUnits()
     val due = dueDay.toIntOrNull()
     val valid = name.isNotBlank() && parsed != null && parsed > 0 && due != null && due in 1..31
-    val foreground = if (isDark) Color(0xFFF7F7FA) else Color(0xFF171820)
+    val foreground = if (isDark) darkTextPrimary else Color(0xFF171820)
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = if (isDark) DialogDark else DialogLight,
+        containerColor = if (isDark) darkSurface else DialogLight,
         shape = RoundedCornerShape(26.dp),
         title = { Text(if (initial == null) "Add Bill" else "Edit Bill", color = foreground, fontWeight = FontWeight.Bold) },
         text = {
