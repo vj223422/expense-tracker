@@ -22,8 +22,24 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        preferHighestSupportedRefreshRate()
         requestSmsPermissionIfNeeded()
         setContent { ExpenseTrackerApp() }
+    }
+
+    /**
+     * Ask Android for the panel's highest supported refresh rate. The system may still
+     * lower it for battery, thermal, or user display settings; this is a preference, not
+     * a guarantee that every frame will render at 90/120/144 Hz.
+     */
+    @Suppress("DEPRECATION")
+    private fun preferHighestSupportedRefreshRate() {
+        val display = windowManager.defaultDisplay
+        val preferredRate = display.supportedModes.maxOfOrNull { it.refreshRate }
+            ?: display.refreshRate
+        window.attributes = window.attributes.apply {
+            preferredRefreshRate = preferredRate
+        }
     }
 
     private fun requestSmsPermissionIfNeeded() {
