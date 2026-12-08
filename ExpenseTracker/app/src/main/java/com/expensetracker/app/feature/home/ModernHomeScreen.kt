@@ -64,8 +64,8 @@ import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val HeroWhite = Color(0xFFF0F1F3)
-private val HeroSecondary = Color(0xFFC1C5CC)
+private val HeroWhite = Color(0xFFF7F7FA)
+private val HeroSecondary = Color(0xD9FFFFFF)
 private val PositiveGreen = Color(0xFF78B995)
 private val PageBackground = Color(0xFF17191D)
 private val BillSurface = Color(0xFF22262C)
@@ -106,9 +106,9 @@ fun ModernHomeScreen(
 
     val foreground = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val accent = if (isDark) darkAccent else if (isDark) darkAccent else Color(0xFFFF6508)
-    val positive = if (isDark) darkSuccess else if (isDark) darkSuccess else Color(0xFF00C853)
-    val negative = if (isDark) darkError else if (isDark) darkError else Color(0xFFFF5252)
+    val accent = if (isDark) darkAccent else Color(0xFFFF6508)
+    val positive = if (isDark) darkSuccess else Color(0xFF00C853)
+    val negative = if (isDark) darkError else Color(0xFFFF5252)
     val isLight = !isDark
     val hiddenAmount = "₹ ••••••"
 
