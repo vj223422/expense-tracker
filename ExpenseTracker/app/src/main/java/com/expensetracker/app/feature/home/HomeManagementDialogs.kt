@@ -147,7 +147,12 @@ private fun RecurringBillsSheet(
     onDelete: (Long) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val draftPaid = remember(rows) { mutableStateMapOf<Long, Boolean>().apply { rows.forEach { put(it.bill.id, it.paid) } } }
+    val draftPaid = remember(monthLabel) { mutableStateMapOf<Long, Boolean>() }
+    LaunchedEffect(rows) {
+        val activeIds = rows.map { it.bill.id }.toSet()
+        draftPaid.keys.toList().filterNot { it in activeIds }.forEach(draftPaid::remove)
+        rows.forEach { row -> if (row.bill.id !in draftPaid) draftPaid[row.bill.id] = row.paid }
+    }
     var editor by remember { mutableStateOf<BillRow?>(null) }
     var adding by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<BillRow?>(null) }
