@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.expensetracker.app.core.designsystem.color
+import com.expensetracker.app.core.theme.backgroundDark\nimport com.expensetracker.app.core.theme.darkError\nimport com.expensetracker.app.core.theme.darkSuccess\nimport com.expensetracker.app.core.designsystem.color
 import com.expensetracker.app.core.designsystem.icon
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.data.model.Expense
@@ -29,7 +29,7 @@ import java.util.Locale
 
 @Composable fun TransactionsScreen(onEditExpenseClick:(Long)->Unit,viewModel:com.expensetracker.app.feature.transactions.TransactionsViewModel=koinViewModel()){
  val state by viewModel.uiState.collectAsStateWithLifecycle();var type by remember{mutableStateOf("All")}
- val text=MaterialTheme.colorScheme.onBackground;val muted=MaterialTheme.colorScheme.onSurfaceVariant
+ val text=MaterialTheme.colorScheme.onBackground;val muted=MaterialTheme.colorScheme.onSurfaceVariant;val isDark=MaterialTheme.colorScheme.background==backgroundDark
  val groups=state.expensesByDate.mapNotNull{g->val rows=g.expenses.filter{when(type){"Expense"->!it.isIncome;"Income"->it.isIncome;else->true}};if(rows.isEmpty())null else g.copy(expenses=rows)}
  Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)){
   Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -39,8 +39,8 @@ import java.util.Locale
    Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){listOf("All","Expense","Income").forEach{label->FilterChip(selected=type==label,onClick={type=label},label={Text(label,maxLines=1)})}}
   }
   Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-   Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Spent this month",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyExpenseMinor.formatAsCurrency(),color=text,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)};Column(horizontalAlignment=Alignment.End){Text("Income",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyIncomeMinor.formatAsCurrency(),color=Color(0xFF20B77A),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}}
-   Text("Purse left  "+state.monthlyRemainingMinor.formatAsCurrency(),color=if(state.monthlyRemainingMinor>=0L)Color(0xFF20B77A) else Color(0xFFE65C59),style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold)
+   Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Spent this month",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyExpenseMinor.formatAsCurrency(),color=text,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)};Column(horizontalAlignment=Alignment.End){Text("Income",color=muted,style=MaterialTheme.typography.labelMedium);Text(state.monthlyIncomeMinor.formatAsCurrency(),color=if(isDark)darkSuccess else Color(0xFF20B77A),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,maxLines=1,softWrap=false)}}
+   Text("Purse left  "+state.monthlyRemainingMinor.formatAsCurrency(),color=if(state.monthlyRemainingMinor>=0L)Color(0xFF20B77A) else if(isDark)darkError else Color(0xFFE65C59),style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold)
   }
   if(groups.isEmpty()){Column(Modifier.fillMaxSize().padding(30.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Icon(Icons.Default.CalendarMonth,null,tint=muted,modifier=Modifier.size(42.dp));Text("No transactions found",color=text,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=12.dp));Text("Your income and expenses will appear here.",color=muted)}}
   else LazyColumn(Modifier.fillMaxWidth().weight(1f),contentPadding=PaddingValues(start=20.dp,top=6.dp,end=20.dp,bottom=112.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
@@ -49,7 +49,7 @@ import java.util.Locale
  }
 }
 @Composable private fun TransactionRow(expense:Expense,onClick:()->Unit){
- val tint=if(expense.isIncome)Color(0xFF20B77A) else expense.category.color()
+ val isDark=MaterialTheme.colorScheme.background==backgroundDark\n val tint=if(expense.isIncome)if(isDark)darkSuccess else Color(0xFF20B77A) else expense.category.color()
  Row(Modifier.fillMaxWidth().clickable(onClick=onClick).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically){
   Surface(Modifier.size(42.dp),shape=CircleShape,color=tint.copy(alpha=.14f)){Icon(expense.category.icon(),null,tint=tint,modifier=Modifier.padding(10.dp))}
   Column(Modifier.weight(1f).padding(horizontal=12.dp)){Text(expense.note.substringBefore(" [SMS]").ifBlank{expense.category.displayName},color=MaterialTheme.colorScheme.onBackground,style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis);Text(expense.category.displayName,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall,maxLines=1)}
