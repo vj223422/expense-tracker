@@ -4,6 +4,8 @@ import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.expensetracker.app.data.local.dao.BillDao
+import com.expensetracker.app.data.local.dao.BillSpend
+import com.expensetracker.app.data.entity.RecurringBillEntity
 import com.expensetracker.app.data.model.Expense
 import com.expensetracker.app.data.model.buildMonthlySummary
 import com.expensetracker.app.data.notification.toSnackbarMessage
@@ -28,6 +30,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.Instant
+import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModel(
@@ -57,17 +61,24 @@ class DashboardViewModel(
             val displayedMonth = selection.second
             combine(
                 combine(
-                    expenseRepository.observeCategoryTotals(profileId, displayedMonth),
-                    budgetRepository.observeLimits(profileId),
-                    expenseRepository.observeIncomeTotal(profileId, displayedMonth),
-                ) { totals, limits, incomeTotal ->
-                    MonthlyDashboardData(totals, limits, incomeTotal)
+                    combine(
+                        expenseRepository.observeCategoryTotals(profileId, displayedMonth),
+                        budgetRepository.observeLimits(profileId),
+                        expenseRepository.observeIncomeTotal(profileId, displayedMonth),
+                        expenseRepository.observeExpensesForBudgetPeriod(profileId, displayedMonth),
+                    ) { totals, limits, incomeTotal, budgetExpenses ->
+                        MonthlyDashboardData(totals, limits, incomeTotal, budgetExpenses)
+                    },
+                    billDao.observeBillSpends(profileId, displayedMonth.toString()),
+                    billDao.observeBills(profileId),
+                ) { monthly, billSpends, bills ->
+                    monthly.copy(billSpends = billSpends, bills = bills)
                 },
                 expenseRepository.observeExpensesForMonth(profileId, displayedMonth),
                 expenseRepository.observeAllExpenses(profileId),
                 selectedDate,
                 billDao.observeMatchedExpenseIds(profileId, displayedMonth.toString()),
-            ) { monthly, calendarExpenses, allExpenses, selected, _ ->
+            ) { monthly, calendarExpenses, allExpenses, selected, matchedBillExpenseIds ->
                 val totals = monthly.totals
                 val limits = monthly.limits
                 val incomeTotal = monthly.incomeTotal
@@ -94,13 +105,41 @@ class DashboardViewModel(
                 val carryForward = appPreferences.getCarryForward(profileId, cycleMonth)
                 val cycleLimits = limits.filter { it.category != null } + com.expensetracker.app.data.model.BudgetLimit(null, baseBudget)
                 val summary = buildMonthlySummary(totals, cycleLimits)
+                val matchedBillIds = matchedBillExpenseIds.toSet()
+                // Salary-cycle variable spending is sourced from budgetMonth, not a calendar-month window.
+                // Linked bill transactions are excluded here and added exactly once from bill settlement records.
+                val variableCycleExpenses = monthly.budgetExpenses.filter { !it.isIncome && it.id !in matchedBillIds }
+                val variableSpentMinor = variableCycleExpenses.sumOf { it.amountMinor }
+                val billPaidMinor = monthly.billSpends.sumOf { it.paidAmountMinor }
+                val reservedBillsMinor = monthly.bills.sumOf { it.amountMinor }
+                val billSettlementAdjustment = monthly.billSpends.sumOf {
+                    it.reservedAmountMinor - it.paidAmountMinor
+                }
+                val effectiveBudgetMinor = baseBudget + incomeTotal + carryForward
+                val purseMinor = effectiveBudgetMinor - reservedBillsMinor -
+                    variableSpentMinor + billSettlementAdjustment
+                fun billPaymentDate(spend: BillSpend): LocalDate =
+                    Instant.ofEpochMilli(spend.paidAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+                val selectedDayBillPaid = monthly.billSpends
+                    .filter { billPaymentDate(it) == selectedDay }
+                    .sumOf { it.paidAmountMinor }
+                val billPaidThroughSelectedDay = monthly.billSpends
+                    .filter { !billPaymentDate(it).isAfter(selectedDay) }
+                    .sumOf { it.paidAmountMinor }
+                val calendarVariableExpenses = calendarExpenses.filter {
+                    !it.isIncome && it.id !in matchedBillIds
+                }
                 DashboardUiState(
                     yearMonth = displayedMonth,
-                    // Actual spending includes every outgoing transaction: paid bills plus other expenses.
-                    totalSpentMinor = calendarExpenses.filterNot { it.isIncome }.sumOf { it.amountMinor },
+                    // Spent is actual paid bills plus all other expenses in this salary cycle.
+                    totalSpentMinor = variableSpentMinor + billPaidMinor,
                     totalIncomeMinor = incomeTotal,
                     overallLimitMinor = baseBudget,
                     carryForwardMinor = carryForward,
+                    reservedBillsMinor = reservedBillsMinor,
+                    billPaidMinor = billPaidMinor,
+                    variableSpentMinor = variableSpentMinor,
+                    purseMinor = purseMinor,
                     categorySpends = summary.categorySpends.filter { it.spentMinor > 0 }.sortedByDescending { it.spentMinor },
                     // Show both outgoing and incoming transactions together, newest first.
                     // Use the exact transaction timestamp as the secondary sort key.
@@ -108,11 +147,11 @@ class DashboardViewModel(
                         .sortedByDescending { it.createdAtEpochMillis }
                         .take(5),
                     selectedDate = selectedDay,
-                    selectedDaySpentMinor = calendarExpenses.filter { it.date == selectedDay && !it.isIncome }.sumOf { it.amountMinor },
-                    // Cumulative actual spending (paid bills plus other expenses) through the selected date.
-                    spentThroughSelectedDateMinor = calendarExpenses.filter { it.date <= selectedDay && !it.isIncome }.sumOf { it.amountMinor },
-                    // Count every outgoing transaction (including rent and bill payments) from the previous month's final day through this month's final day.
-                    purseSpentMinor = allExpenses.filter { !it.isIncome && it.date >= displayedMonth.minusMonths(1).atEndOfMonth() && it.date <= displayedMonth.atEndOfMonth() }.sumOf { it.amountMinor },
+                    selectedDaySpentMinor = calendarVariableExpenses.filter { it.date == selectedDay }.sumOf { it.amountMinor } + selectedDayBillPaid,
+                    // Cycle-to-date actual outflow includes paid bills plus non-bill expenses.
+                    spentThroughSelectedDateMinor = variableCycleExpenses.filter { !it.date.isAfter(selectedDay) }.sumOf { it.amountMinor } + billPaidThroughSelectedDay,
+                    // Retained for older consumers; the home screen now uses the canonical purseMinor value.
+                    purseSpentMinor = variableSpentMinor,
                     selectedDayExpenses = calendarExpenses.filter { it.date == selectedDay }
                         .sortedByDescending { it.createdAtEpochMillis },
                     allTimeSpentMinor = allExpenses.filterNot { it.isIncome }.sumOf { it.amountMinor },
@@ -181,5 +220,8 @@ class DashboardViewModel(
         val totals: Map<com.expensetracker.app.data.model.ExpenseCategory, Long>,
         val limits: List<com.expensetracker.app.data.model.BudgetLimit>,
         val incomeTotal: Long,
+        val budgetExpenses: List<Expense> = emptyList(),
+        val billSpends: List<BillSpend> = emptyList(),
+        val bills: List<RecurringBillEntity> = emptyList(),
     )
 }
