@@ -20,6 +20,11 @@ data class DashboardUiState(
     val selectedDaySpentMinor: Long = 0L,
     val spentThroughSelectedDateMinor: Long = 0L,
     val purseSpentMinor: Long = 0L,
+    /** Actual remaining variable-spending balance after bill reservations and settlements. */
+    val purseMinor: Long = 0L,
+    val reservedBillsMinor: Long = 0L,
+    val billPaidMinor: Long = 0L,
+    val variableSpentMinor: Long = 0L,
     val selectedDayExpenses: List<Expense> = emptyList(),
     val allTimeSpentMinor: Long = 0L,
     val allTimeIncomeMinor: Long = 0L,
