@@ -158,6 +158,10 @@ private fun RecurringBillsSheet(
     val paidTotal = rows.sumOf { if (draftPaid[it.bill.id] == true) it.bill.amountMinor else 0L }
     val pendingTotal = rows.sumOf { if (draftPaid[it.bill.id] != true) it.bill.amountMinor else 0L }
     val total = paidTotal + pendingTotal
+    val changedStatuses = rows.mapNotNull { row ->
+        val draft = draftPaid[row.bill.id] ?: row.paid
+        if (draft != row.paid) row.bill.id to draft else null
+    }.toMap()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -226,7 +230,7 @@ private fun RecurringBillsSheet(
             }
             Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text("Cancel") }
-                Button(onClick = { onSaveStatuses(draftPaid.toMap()); onDismiss() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = DialogOrange), shape = RoundedCornerShape(16.dp)) { Text("Save Changes", color = Color.White) }
+                Button(onClick = { onSaveStatuses(changedStatuses); onDismiss() }, enabled = changedStatuses.isNotEmpty(), modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = DialogOrange), shape = RoundedCornerShape(16.dp)) { Text("Save Changes", color = Color.White) }
             }
         }
     }
