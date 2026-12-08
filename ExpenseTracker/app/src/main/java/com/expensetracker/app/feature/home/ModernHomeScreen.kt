@@ -89,12 +89,12 @@ fun ModernHomeScreen(
     val bills by billsViewModel.state.collectAsStateWithLifecycle()
     var balanceVisible by remember { mutableStateOf(true) }
 
-    // Keep the app's established dashboard calculations as the single source of truth.
-    val budget = state.overallLimitMinor ?: state.effectiveBudgetMinor ?: 0L
-    val spent = state.purseSpentMinor
-    val purse = budget - spent
+    // All headline values come from the same salary-cycle accounting state.
+    val budget = state.effectiveBudgetMinor ?: state.overallLimitMinor ?: 0L
+    val spent = state.totalSpentMinor
+    val purse = state.purseMinor
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
-    val dailyAllowance = purse.coerceAtLeast(0L) / daysLeft
+    val dailyAllowance = purse / daysLeft
     val dailyDifference = dailyAllowance - state.selectedDaySpentMinor
     val dailyProgressTarget = if (dailyAllowance > 0L) {
         (state.selectedDaySpentMinor.toFloat() / dailyAllowance.toFloat()).coerceIn(0f, 1f)
