@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.theme.darkAccent
 import com.expensetracker.app.core.theme.darkAccentSoft
+import com.expensetracker.app.core.theme.darkAccentContainer
 import com.expensetracker.app.core.theme.darkBackground
 import com.expensetracker.app.core.theme.darkError
 import com.expensetracker.app.core.theme.darkInfo
