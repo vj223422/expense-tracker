@@ -99,8 +99,9 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                         onAddSpending = { nav.navigate(Destination.AddExpense.routeForAdd()) },
                         onBillsClick = { nav.navigate(Destination.Bills.route) },
                         onMonthClick = { nav.navigate(Destination.Budgets.route) },
-                        onThemeToggle = {
-                            scope.launch { prefs.setThemeMode(if (dark) ThemeMode.LIGHT else ThemeMode.DARK) }
+                        isDark = dark,
+                        onThemeSelected = { selectedMode ->
+                            scope.launch { prefs.setThemeMode(selectedMode) }
                         },
                     )
                 }
