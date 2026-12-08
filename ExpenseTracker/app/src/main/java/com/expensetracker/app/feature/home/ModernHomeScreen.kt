@@ -136,7 +136,7 @@ fun ModernHomeScreen(
                             Text("Good morning", color = if (isDark) darkTextSecondary else Color(0xD9FFFFFF), fontSize = 14.sp)
                             Text(
                                 "Your finances",
-                                color = HeroWhite,
+                                color = if (isDark) darkTextPrimary else HeroWhite,
                                 fontSize = 23.sp,
                                 lineHeight = 27.sp,
                                 fontWeight = FontWeight.Bold,
@@ -164,14 +164,14 @@ fun ModernHomeScreen(
                                 Icon(
                                     if (balanceVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
                                     contentDescription = if (balanceVisible) "Hide amounts" else "Show amounts",
-                                    tint = HeroWhite,
+                                    tint = if (isDark) darkTextPrimary else HeroWhite,
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
                         }
                         Text(
                             if (balanceVisible) spent.formatAsCurrency() else hiddenAmount,
-                            color = HeroWhite,
+                            color = if (isDark) darkTextPrimary else HeroWhite,
                             fontSize = 40.sp,
                             lineHeight = 46.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -181,7 +181,7 @@ fun ModernHomeScreen(
                         )
                         Text(
                             if (balanceVisible) "of ${budget.formatAsCurrency()}" else "of ••••••",
-                            color = HeroSecondary,
+                            color = if (isDark) darkTextSecondary else HeroSecondary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
@@ -198,7 +198,7 @@ fun ModernHomeScreen(
                         }
                         Text(
                             "${(monthlyProgressTarget * 100).toInt()}% used  ·  $daysLeft days left",
-                            color = HeroSecondary,
+                            color = if (isDark) darkTextSecondary else HeroSecondary,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(top = 8.dp),
                         )
