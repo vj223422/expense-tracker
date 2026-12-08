@@ -51,6 +51,13 @@ class BillsViewModel(
         }
     }
 
+    fun update(billId: Long, name: String, category: String, amountMinor: Long, dueDay: Int) {
+        if (name.isBlank() || amountMinor <= 0 || dueDay !in 1..31) return
+        viewModelScope.launch {
+            billDao.update(billId, name.trim(), category.trim().ifBlank { "Other" }, amountMinor, dueDay)
+        }
+    }
+
     fun setPaid(billId: Long, paid: Boolean) {
         viewModelScope.launch {
             val profileId = profilesId() ?: return@launch

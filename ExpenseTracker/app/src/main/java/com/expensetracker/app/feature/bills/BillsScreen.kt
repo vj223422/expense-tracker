@@ -33,6 +33,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.util.formatAsCurrency
+import com.expensetracker.app.core.theme.backgroundDark
+import com.expensetracker.app.core.theme.darkBackground
+import com.expensetracker.app.core.theme.darkSurface
+import com.expensetracker.app.core.theme.darkTextMuted
+import com.expensetracker.app.core.theme.darkTextSecondary
+import com.expensetracker.app.core.theme.darkTextPrimary
+import com.expensetracker.app.core.theme.darkSuccess
+import com.expensetracker.app.core.theme.darkWarning
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -40,17 +48,18 @@ import java.util.Locale
 @Composable
 fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isDark = MaterialTheme.colorScheme.background == backgroundDark
     var showAdd by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Other") }
     var dueDay by remember { mutableStateOf("1") }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFF6F8FC)).padding(20.dp)) {
+    Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else Color(0xFFF6F8FC)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Monthly bills", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Recurring commitments, tracked every month", color = Color(0xFF667085))
+                Text("Recurring commitments, tracked every month", color = if (isDark) darkTextSecondary else Color(0xFF667085))
             }
             IconButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = "Add bill") }
         }
@@ -59,7 +68,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
             Text(state.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
             IconButton(onClick = viewModel::nextMonth) { Icon(Icons.Default.ChevronRight, contentDescription = "Next month") }
         }
-        Surface(shape = RoundedCornerShape(24.dp), color = Color(0xFF0E2147), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(24.dp), color = if (isDark) darkSurface else Color(0xFF0E2147), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
                 Text("TOTAL RESERVED FOR BILLS", color = Color.White.copy(alpha = .7f))
                 Text(state.totalMinor.formatAsCurrency(), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
@@ -67,20 +76,20 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
             }
         }
         if (state.rows.isEmpty()) {
-            Text("No recurring bills yet. Add rent, loans, internet, groceries or subscriptions.", modifier = Modifier.padding(top = 28.dp), color = Color(0xFF667085))
+            Text("No recurring bills yet. Add rent, loans, internet, groceries or subscriptions.", modifier = Modifier.padding(top = 28.dp), color = if (isDark) darkTextSecondary else Color(0xFF667085))
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 16.dp)) {
                 items(state.rows, key = { it.bill.id }) { row ->
-                    Surface(shape = RoundedCornerShape(18.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = RoundedCornerShape(18.dp), color = if (isDark) darkSurface else Color.White, modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = row.paid, onCheckedChange = { viewModel.setPaid(row.bill.id, it) })
                             Column(Modifier.weight(1f)) {
-                                Text(row.bill.name, fontWeight = FontWeight.SemiBold)
-                                Text("${row.bill.category} · Due day ${row.bill.dueDay}", color = Color(0xFF667085), style = MaterialTheme.typography.bodySmall)
+                                Text(row.bill.name, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                Text("${row.bill.category} · Due day ${row.bill.dueDay}", color = if (isDark) darkTextSecondary else Color(0xFF667085), style = MaterialTheme.typography.bodySmall)
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(row.bill.amountMinor.formatAsCurrency(), fontWeight = FontWeight.Bold)
-                                Text(if (row.paid) "PAID" else "UNPAID", color = if (row.paid) Color(0xFF18A979) else Color(0xFFCE6B35), style = MaterialTheme.typography.labelSmall)
+                                Text(if (row.paid) "PAID" else "UNPAID", color = if (row.paid) if (isDark) darkSuccess else Color(0xFF18A979) else if (isDark) darkWarning else Color(0xFFCE6B35), style = MaterialTheme.typography.labelSmall)
                             }
                             IconButton(onClick = { viewModel.delete(row.bill.id) }) { Icon(Icons.Default.DeleteOutline, contentDescription = "Delete recurring bill") }
                         }

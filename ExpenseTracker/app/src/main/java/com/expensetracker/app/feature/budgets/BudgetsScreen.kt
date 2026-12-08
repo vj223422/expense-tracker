@@ -39,6 +39,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.util.formatAsCurrency
+import com.expensetracker.app.core.theme.backgroundDark
+import com.expensetracker.app.core.theme.darkBackground
+import com.expensetracker.app.core.theme.darkSurface
+import com.expensetracker.app.core.theme.darkAccent
+import com.expensetracker.app.core.theme.darkAccentContainer
+import com.expensetracker.app.core.theme.darkTextPrimary
+import com.expensetracker.app.core.theme.darkTextSecondary
 import com.expensetracker.app.core.util.parseAmountToMinorUnits
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
@@ -54,40 +61,41 @@ private val Muted = Color(0xFF667085)
 @Composable
 fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isDark = MaterialTheme.colorScheme.background == backgroundDark
     var showEditBudget by rememberSaveable { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier.fillMaxSize().background(Page).padding(horizontal = 20.dp, vertical = 22.dp),
+        modifier = Modifier.fillMaxSize().background(if (isDark) darkBackground else Page).padding(horizontal = 20.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Month setup", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Navy)
-                Text("Set the amount you want to manage this month.", style = MaterialTheme.typography.bodyMedium, color = Muted)
+                Text("Month setup", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = if (isDark) darkTextPrimary else Navy)
+                Text("Set the amount you want to manage this month.", style = MaterialTheme.typography.bodyMedium, color = if (isDark) darkTextSecondary else Muted)
             }
-            Surface(shape = RoundedCornerShape(16.dp), color = BlueSoft) {
-                Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = Blue, modifier = Modifier.padding(11.dp))
+            Surface(shape = RoundedCornerShape(16.dp), color = if (isDark) darkAccentContainer else BlueSoft) {
+                Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = if (isDark) darkAccent else Blue, modifier = Modifier.padding(11.dp))
             }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = viewModel::onPreviousMonth) { Icon(Icons.Filled.ChevronLeft, "Previous month") }
-            Surface(shape = RoundedCornerShape(18.dp), color = Color.White, modifier = Modifier.weight(1f)) {
+            Surface(shape = RoundedCornerShape(18.dp), color = if (isDark) darkSurface else Color.White, modifier = Modifier.weight(1f)) {
                 Text(
                     uiState.selectedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())),
                     modifier = Modifier.padding(vertical = 13.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Navy,
+                    color = if (isDark) darkTextPrimary else Navy,
                 )
             }
             IconButton(onClick = viewModel::onNextMonth) { Icon(Icons.Filled.ChevronRight, "Next month") }
         }
 
-        Surface(shape = RoundedCornerShape(30.dp), color = Navy, shadowElevation = 4.dp) {
+        Surface(shape = RoundedCornerShape(30.dp), color = if (isDark) darkSurface else Navy, shadowElevation = 4.dp) {
             Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                Text("MONTHLY BUDGET", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .62f), fontWeight = FontWeight.Bold)
+                Text("MONTHLY BUDGET", style = MaterialTheme.typography.labelSmall, color = if (isDark) darkTextSecondary else Color.White.copy(alpha = .62f), fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         uiState.overallLimitMinor?.formatAsCurrency() ?: "Not set",
@@ -97,7 +105,7 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { showEditBudget = true }) {
-                        Icon(Icons.Filled.Edit, "Edit budget", tint = Color.White)
+                        Icon(Icons.Filled.Edit, "Edit budget", tint = if (isDark) darkTextPrimary else Color.White)
                     }
                 }
                 Button(
@@ -114,7 +122,7 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = koinViewModel()) {
         Text(
             "Bills are managed separately in Bills. This keeps your fixed commitments and everyday spending visually distinct.",
             style = MaterialTheme.typography.bodySmall,
-            color = Muted,
+            color = if (isDark) darkTextSecondary else Muted,
         )
     }
 
