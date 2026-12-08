@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,15 +40,19 @@ fun ThemeModeSwitch(
     val trackColor = if (isDark) Color(0xFF292B35) else Color(0xFFF0EDEF)
     val inactiveTint = if (isDark) Color(0xFFC4C5CC) else Color(0xFF666873)
 
-    Row(
-        modifier = modifier
-            .width(112.dp)
-            .height(48.dp)
+    Box(
+        modifier = modifier.width(112.dp).height(48.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+      Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(42.dp)
             .clip(CircleShape)
             .background(trackColor)
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
-    ) {
+      ) {
         ThemeSegment(
             selected = !isDark,
             icon = Icons.Default.LightMode,
@@ -64,6 +69,7 @@ fun ThemeModeSwitch(
             modifier = Modifier.weight(1f),
             onClick = { onThemeSelected(ThemeMode.DARK) },
         )
+      }
     }
 }
 
