@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.ReceiptLong
@@ -47,6 +49,7 @@ fun ModernHomeScreen(
     onAddSpending: () -> Unit,
     onBillsClick: () -> Unit,
     onMonthClick: () -> Unit,
+    onThemeToggle: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
     billsViewModel: BillsViewModel = koinViewModel(),
 ) {
@@ -88,6 +91,9 @@ fun ModernHomeScreen(
                         Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("Good morning", color = HeroSecondary, fontSize = 13.sp, fontWeight = FontWeight.Normal)
                             Text("Your finances", color = HeroWhite, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        IconButton(onClick = onThemeToggle, modifier = Modifier.size(40.dp)) {
+                            Icon(if (isLight) Icons.Default.DarkMode else Icons.Default.LightMode, if (isLight) "Switch to dark mode" else "Switch to light mode", tint = HeroWhite, modifier = Modifier.size(22.dp))
                         }
                         Icon(Icons.Default.NotificationsNone, "Notifications", tint = HeroWhite, modifier = Modifier.size(24.dp))
                     }
@@ -193,21 +199,26 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
         val w = size.width
         val h = size.height
         drawRect(if (isLight) Color(0xFF2D1014) else Color(0xFF140A12))
+        // Keep both ends on the same baseline and use a compact, symmetric dip.
+        // The warm layered strokes create a visible halo without an expensive blur pass.
+        val rim = Path().apply {
+            moveTo(0f, h * .70f)
+            cubicTo(w * .16f, h * .80f, w * .30f, h * .84f, w * .50f, h * .84f)
+            cubicTo(w * .70f, h * .84f, w * .84f, h * .80f, w, h * .70f)
+        }
         val bottom = Path().apply {
-            moveTo(0f, h * .74f)
-            cubicTo(w * .077f, h * .864f, w * .192f, h * .955f, w * .372f, h * .964f)
-            cubicTo(w * .615f, h * .976f, w * .82f, h * .803f, w, h * .591f)
-            lineTo(w, 0f); lineTo(0f, 0f); close()
+            addPath(rim)
+            lineTo(w, 0f)
+            lineTo(0f, 0f)
+            close()
         }
         val gradient = if (isLight) listOf(Color(0xFF2D1014), Color(0xFFD9381E), Color(0xFFFF6A00)) else listOf(Color(0xFF140A12), Color(0xFF7A160E), Color(0xFFE64200))
         drawPath(bottom, Brush.verticalGradient(gradient, startY = 0f, endY = h))
-        val rim = Path().apply {
-            moveTo(0f, h * .74f)
-            cubicTo(w * .077f, h * .864f, w * .192f, h * .955f, w * .372f, h * .964f)
-            cubicTo(w * .615f, h * .976f, w * .82f, h * .803f, w, h * .591f)
-        }
-        drawPath(rim, Brush.horizontalGradient(listOf(Color(0xFFFF8C1A), Color(0xFFFF3D00), Color(0xFFFF9E44))), style = Stroke(width = 13f), alpha = .20f)
-        drawPath(rim, Brush.horizontalGradient(listOf(Color(0xFFFF8C1A), Color(0xFFFF3D00), Color(0xFFFF9E44))), style = Stroke(width = 2.5f), alpha = .98f)
+        val glow = Brush.horizontalGradient(listOf(Color(0xFFFFA64D), Color(0xFFFF3D00), Color(0xFFFFB15C)))
+        drawPath(rim, glow, style = Stroke(width = 22f), alpha = .12f)
+        drawPath(rim, glow, style = Stroke(width = 12f), alpha = .22f)
+        drawPath(rim, glow, style = Stroke(width = 5f), alpha = .38f)
+        drawPath(rim, glow, style = Stroke(width = 2.5f), alpha = .98f)
     }
 }
 
