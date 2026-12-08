@@ -21,6 +21,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
 import com.expensetracker.app.core.theme.ExpenseTrackerTheme
+import com.expensetracker.app.core.theme.darkAccent
+import com.expensetracker.app.core.theme.darkOnAccent
+import com.expensetracker.app.core.theme.darkOutline
+import com.expensetracker.app.core.theme.darkSurface
+import com.expensetracker.app.core.theme.darkTextSecondary
 import com.expensetracker.app.data.prefs.AppPreferences
 import com.expensetracker.app.data.prefs.ThemeMode
 import com.expensetracker.app.feature.addexpense.AddExpenseScreen
@@ -51,12 +56,12 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                             shape = RoundedCornerShape(999.dp),
                             color = Color.Transparent,
                             shadowElevation = 18.dp,
-                            border = BorderStroke(1.dp, if (dark) Color.White.copy(alpha = .14f) else Color(0xFF0F172A).copy(alpha = .08f)),
+                            border = BorderStroke(1.dp, if (dark) darkOutline else Color(0xFF0F172A).copy(alpha = .08f)),
                         ) {
                             Box(
                                 Modifier.background(
                                     Brush.horizontalGradient(
-                                        if (dark) listOf(Color(0xC4191C2A), Color(0xD9191C2A), Color(0xC4191C2A))
+                                        if (dark) listOf(darkSurface, darkSurface, darkSurface)
                                         else listOf(Color(0xE6FFFFFF), Color(0xD9FFFFFF), Color(0xE6FFFFFF))
                                     ), RoundedCornerShape(999.dp)
                                 ).padding(horizontal = 8.dp),
@@ -68,13 +73,13 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                                             launchSingleTop = true; restoreState = true
                                         }
                                     }, modifier = Modifier.size(40.dp)) {
-                                        Icon(Icons.Default.Home, "Home", tint = if (route == Destination.Dashboard.route) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                                        Icon(Icons.Default.Home, "Home", tint = if (route == Destination.Dashboard.route) if (dark) darkAccent else MaterialTheme.colorScheme.onBackground else if (dark) darkTextSecondary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                                     }
                                     FloatingActionButton(
                                         onClick = { nav.navigate(Destination.AddExpense.routeForAdd()) },
                                         shape = CircleShape,
-                                        containerColor = Color(0xFFFF6508),
-                                        contentColor = Color.White,
+                                        containerColor = if (dark) darkAccent else Color(0xFFFF6508),
+                                        contentColor = if (dark) darkOnAccent else Color.White,
                                         modifier = Modifier.size(48.dp),
                                         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp, pressedElevation = 10.dp),
                                     ) { Icon(Icons.Default.Add, "Add transaction", modifier = Modifier.size(21.dp)) }
@@ -84,7 +89,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                                             launchSingleTop = true; restoreState = true
                                         }
                                     }, modifier = Modifier.size(48.dp)) {
-                                        Icon(Icons.Default.ReceiptLong, "Transactions", tint = if (route == Destination.Transactions.route) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                                        Icon(Icons.Default.ReceiptLong, "Transactions", tint = if (route == Destination.Transactions.route) if (dark) darkAccent else MaterialTheme.colorScheme.onBackground else if (dark) darkTextSecondary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                                     }
                                 }
                             }
