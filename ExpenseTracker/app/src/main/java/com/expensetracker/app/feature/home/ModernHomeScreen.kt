@@ -38,6 +38,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.expensetracker.app.core.theme.darkAccent
+import com.expensetracker.app.core.theme.darkAccentSoft
+import com.expensetracker.app.core.theme.darkBackground
+import com.expensetracker.app.core.theme.darkError
+import com.expensetracker.app.core.theme.darkInfo
+import com.expensetracker.app.core.theme.darkOutline
+import com.expensetracker.app.core.theme.darkSuccess
+import com.expensetracker.app.core.theme.darkSurface
+import com.expensetracker.app.core.theme.darkSurfaceElevated
+import com.expensetracker.app.core.theme.darkTextMuted
+import com.expensetracker.app.core.theme.darkTextPrimary
+import com.expensetracker.app.core.theme.darkTextSecondary
+import com.expensetracker.app.core.theme.darkTrack
+import com.expensetracker.app.core.theme.darkWarning
 import com.expensetracker.app.core.designsystem.CategoryProgressRow
 import com.expensetracker.app.core.designsystem.ThemeModeSwitch
 import com.expensetracker.app.data.prefs.ThemeMode
@@ -50,12 +64,12 @@ import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val HeroWhite = Color(0xFFF7F7FA)
-private val HeroSecondary = Color(0xD9FFFFFF)
-private val PositiveGreen = Color(0xFF00C853)
-private val PageBackground = Color(0xFF08090D)
-private val BillSurface = Color(0xFF191B23)
-private val BillBorder = Color(0xFF30323C)
+private val HeroWhite = Color(0xFFF0F1F3)
+private val HeroSecondary = Color(0xFFC1C5CC)
+private val PositiveGreen = Color(0xFF78B995)
+private val PageBackground = Color(0xFF17191D)
+private val BillSurface = Color(0xFF22262C)
+private val BillBorder = Color(0xFF3A4048)
 
 @Composable
 fun ModernHomeScreen(
@@ -92,9 +106,9 @@ fun ModernHomeScreen(
 
     val foreground = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val accent = Color(0xFFFF6508)
-    val positive = Color(0xFF00C853)
-    val negative = Color(0xFFFF5252)
+    val accent = if (isDark) darkAccent else if (isDark) darkAccent else Color(0xFFFF6508)
+    val positive = if (isDark) darkSuccess else if (isDark) darkSuccess else Color(0xFF00C853)
+    val negative = if (isDark) darkError else if (isDark) darkError else Color(0xFFFF5252)
     val isLight = !isDark
     val hiddenAmount = "₹ ••••••"
 
@@ -119,7 +133,7 @@ fun ModernHomeScreen(
                             Modifier.weight(1f).padding(start = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            Text("Good morning", color = HeroSecondary, fontSize = 14.sp)
+                            Text("Good morning", color = if (isDark) darkTextSecondary else Color(0xD9FFFFFF), fontSize = 14.sp)
                             Text(
                                 "Your finances",
                                 color = HeroWhite,
@@ -142,7 +156,7 @@ fun ModernHomeScreen(
                         horizontalAlignment = Alignment.Start,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Spent this month", color = HeroWhite, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text("Spent this month", color = if (isDark) darkTextPrimary else HeroWhite, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                             IconButton(
                                 onClick = { balanceVisible = !balanceVisible },
                                 modifier = Modifier.size(36.dp),
@@ -238,7 +252,7 @@ fun ModernHomeScreen(
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             if (balanceVisible) dailyAllowance.formatAsCurrency() else hiddenAmount,
-                            color = Color(0xFFFF8A55),
+                            color = if (isDark) darkAccent else Color(0xFFFF8A55),
                             fontSize = allowanceFont,
                             lineHeight = 36.sp,
                             fontWeight = FontWeight.Bold,
@@ -264,12 +278,12 @@ fun ModernHomeScreen(
                         }
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color(0xFF22242D))) {
+                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(if (isDark) darkTrack else Color(0xFF22242D))) {
                     Box(
                         Modifier.fillMaxWidth(dailyProgress).fillMaxHeight().clip(CircleShape)
                             .background(
                                 if (dailyDifference < 0L) Brush.horizontalGradient(listOf(negative, negative))
-                                else Brush.horizontalGradient(listOf(Color(0xFFFF9A77), Color(0xFFFF536D))),
+                                else Brush.horizontalGradient(listOf(if (isDark) darkAccentSoft else Color(0xFFFF9A77), if (isDark) darkAccent else Color(0xFFFF536D))),
                             ),
                     )
                 }
@@ -348,7 +362,7 @@ fun ModernHomeScreen(
                                 Box(
                                     Modifier.padding(horizontal = 3.dp).size(width = if (index == activeIndex) 18.dp else 6.dp, height = 6.dp)
                                         .clip(CircleShape)
-                                        .background(if (index == activeIndex) Color(0xFFFF6508) else Color(0xFF555762))
+                                        .background(if (index == activeIndex) accent else if (isDark) darkTextMuted else Color(0xFF555762))
                                         .clickable { scope.launch { billListState.animateScrollToItem(index) } },
                                 )
                             }
