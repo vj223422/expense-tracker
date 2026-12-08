@@ -19,7 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.expensetracker.app.core.theme.backgroundDark\nimport com.expensetracker.app.core.theme.darkError\nimport com.expensetracker.app.core.theme.darkSuccess\nimport com.expensetracker.app.core.designsystem.color
+import com.expensetracker.app.core.theme.backgroundDark
+import com.expensetracker.app.core.theme.darkError
+import com.expensetracker.app.core.theme.darkSuccess
+import com.expensetracker.app.core.designsystem.color
 import com.expensetracker.app.core.designsystem.icon
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.data.model.Expense
@@ -49,7 +52,8 @@ import java.util.Locale
  }
 }
 @Composable private fun TransactionRow(expense:Expense,onClick:()->Unit){
- val isDark=MaterialTheme.colorScheme.background==backgroundDark\n val tint=if(expense.isIncome)if(isDark)darkSuccess else Color(0xFF20B77A) else expense.category.color()
+ val isDark=MaterialTheme.colorScheme.background==backgroundDark
+ val tint=if(expense.isIncome)if(isDark)darkSuccess else Color(0xFF20B77A) else expense.category.color()
  Row(Modifier.fillMaxWidth().clickable(onClick=onClick).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically){
   Surface(Modifier.size(42.dp),shape=CircleShape,color=tint.copy(alpha=.14f)){Icon(expense.category.icon(),null,tint=tint,modifier=Modifier.padding(10.dp))}
   Column(Modifier.weight(1f).padding(horizontal=12.dp)){Text(expense.note.substringBefore(" [SMS]").ifBlank{expense.category.displayName},color=MaterialTheme.colorScheme.onBackground,style=MaterialTheme.typography.bodyLarge,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis);Text(expense.category.displayName,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall,maxLines=1)}
