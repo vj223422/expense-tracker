@@ -62,6 +62,7 @@ import com.expensetracker.app.core.theme.darkSurfaceElevated
 import com.expensetracker.app.core.theme.darkTextMuted
 import com.expensetracker.app.core.theme.darkTextPrimary
 import com.expensetracker.app.core.theme.darkTextSecondary
+import com.expensetracker.app.core.theme.safeLight
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.data.model.Expense
 import org.koin.androidx.compose.koinViewModel
@@ -87,7 +88,7 @@ fun TransactionsScreen(
     val card = if (isDark) darkSurface else colors.surface
     val elevated = if (isDark) darkSurfaceElevated else colors.surfaceVariant
     val outline = if (isDark) darkOutline else colors.outlineVariant
-    val positive = if (isDark) darkSuccess else Color(0xFF16845C)
+    val positive = if (isDark) darkSuccess else safeLight
     val negative = if (isDark) darkError else colors.error
     val accent = if (isDark) darkAccent else colors.primary
     val accentContainer = if (isDark) darkAccentContainer else colors.primaryContainer
@@ -519,7 +520,7 @@ private fun TransactionCard(
     val isIncome = expense.isIncome
     val tint = if (isIncome) positive else expense.category.color()
     val iconBackground = if (isIncome) {
-        if (isDark) Color(0xFF203B30) else Color(0xFFE4F4EA)
+        tint.copy(alpha = if (isDark) 0.16f else 0.12f)
     } else {
         tint.copy(alpha = if (isDark) 0.16f else 0.12f)
     }
