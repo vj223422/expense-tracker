@@ -189,7 +189,7 @@ fun ModernHomeScreen(
                         Spacer(Modifier.height(12.dp))
                         Box(
                             Modifier.fillMaxWidth().height(11.dp).clip(CircleShape)
-                                .background(Color.White.copy(alpha = if (isLight) .28f else .20f)),
+                                .background(if (isDark) darkTrack else Color.White.copy(alpha = if (isLight) .28f else .20f)),
                         ) {
                             Box(
                                 Modifier.fillMaxWidth(monthlyProgress).fillMaxHeight().clip(CircleShape)
