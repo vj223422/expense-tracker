@@ -41,7 +41,7 @@ fun ThemeModeSwitch(
     val inactiveTint = if (isDark) Color(0xFFC4C5CC) else Color(0xFF666873)
 
     Box(
-        modifier = modifier.width(112.dp).height(48.dp),
+        modifier = modifier.width(96.dp).height(36.dp),
         contentAlignment = Alignment.Center,
     ) {
       Row(
@@ -104,7 +104,7 @@ private fun ThemeSegment(
             imageVector = icon,
             contentDescription = null,
             tint = if (selected) Color.White else inactiveTint,
-            modifier = Modifier.size(21.dp),
+            modifier = Modifier.size(18.dp),
         )
     }
 }
