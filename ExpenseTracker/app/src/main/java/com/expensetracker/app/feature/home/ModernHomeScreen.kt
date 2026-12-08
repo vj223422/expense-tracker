@@ -419,9 +419,9 @@ private fun BillCarouselCard(
 ) {
     val isInternet = name.contains("internet", true) || name.contains("wifi", true) || category.contains("internet", true)
     val icon = if (isInternet) Icons.Default.Wifi else if (category.contains("home", true) || name.contains("rent", true)) Icons.Default.Home else Icons.Default.ReceiptLong
-    val iconTint = if (isInternet) Color(0xFFC084FC) else Color(0xFFFF9A62)
+    val iconTint = if (isInternet) Color(0xFFC084FC) else if (isDark) darkAccent else Color(0xFFFF9A62)
     val iconBackground = if (isDark) {
-        if (isInternet) Color(0xFF2B1B4D) else Color(0xFF332019)
+        if (isInternet) Color(0xFF2B1B4D) else if (isDark) darkAccentContainer else Color(0xFF332019)
     } else {
         if (isInternet) Color(0xFFF1E7FF) else Color(0xFFFFEEE5)
     }
