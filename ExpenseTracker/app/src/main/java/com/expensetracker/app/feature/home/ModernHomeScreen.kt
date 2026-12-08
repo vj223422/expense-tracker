@@ -44,6 +44,7 @@ import com.expensetracker.app.core.designsystem.CategoryProgressRow
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.feature.bills.BillsViewModel
 import com.expensetracker.app.feature.dashboard.DashboardViewModel
+import com.expensetracker.app.feature.budgets.BudgetsViewModel
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
@@ -64,7 +65,10 @@ fun ModernHomeScreen(
     onThemeToggle: () -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
     billsViewModel: BillsViewModel = koinViewModel(),
+    budgetsViewModel: BudgetsViewModel = koinViewModel(),
 ) {
+    var showBudgetManager by remember { mutableStateOf(false) }
+    var showBillsManager by remember { mutableStateOf(false) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val bills by billsViewModel.state.collectAsStateWithLifecycle()
     var balanceVisible by remember { mutableStateOf(true) }
@@ -201,12 +205,12 @@ fun ModernHomeScreen(
             ) {
                 Metric(
                     "Budget", budget.formatAsCurrency(), Icons.Default.AccountBalanceWallet,
-                    Color(0xFF00C853), Modifier.weight(1f), balanceVisible, onClick = onMonthClick,
+                    Color(0xFF00C853), Modifier.weight(1f), balanceVisible, onClick = { showBudgetManager = true },
                 )
                 MetricDivider()
                 Metric(
                     "Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.CalendarMonth,
-                    Color(0xFFA855F7), Modifier.weight(1f), balanceVisible, onClick = onBillsClick,
+                    Color(0xFFA855F7), Modifier.weight(1f), balanceVisible, onClick = { showBillsManager = true },
                 )
                 MetricDivider()
                 Metric(
@@ -380,6 +384,16 @@ fun ModernHomeScreen(
             }
         }
     }
+    HomeManagementDialogs(
+        showBudget = showBudgetManager,
+        onDismissBudget = { showBudgetManager = false },
+        budgetViewModel = budgetsViewModel,
+        showBills = showBillsManager,
+        onDismissBills = { showBillsManager = false },
+        billsViewModel = billsViewModel,
+        isDark = !isLight,
+    )
+
 }
 
 @Composable
