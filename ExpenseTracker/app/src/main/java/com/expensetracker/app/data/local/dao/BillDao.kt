@@ -8,6 +8,13 @@ import com.expensetracker.app.data.entity.RecurringBillEntity
 import com.expensetracker.app.data.entity.BillPaymentEntity
 import kotlinx.coroutines.flow.Flow
 
+data class BillSpend(
+    val billId: Long,
+    val reservedAmountMinor: Long,
+    val paidAmountMinor: Long,
+    val paidAtEpochMillis: Long,
+)
+
 @Dao
 interface BillDao {
     @Query("SELECT * FROM recurring_bills WHERE profileId = :profileId AND active = 1 ORDER BY dueDay, name")
