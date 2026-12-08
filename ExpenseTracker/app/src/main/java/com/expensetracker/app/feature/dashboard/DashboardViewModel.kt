@@ -67,7 +67,7 @@ class DashboardViewModel(
                 expenseRepository.observeAllExpenses(profileId),
                 selectedDate,
                 billDao.observeMatchedExpenseIds(profileId, displayedMonth.toString()),
-            ) { monthly, calendarExpenses, allExpenses, selected, matchedBillExpenseIds ->
+            ) { monthly, calendarExpenses, allExpenses, selected, _ ->
                 val totals = monthly.totals
                 val limits = monthly.limits
                 val incomeTotal = monthly.incomeTotal
@@ -94,11 +94,10 @@ class DashboardViewModel(
                 val carryForward = appPreferences.getCarryForward(profileId, cycleMonth)
                 val cycleLimits = limits.filter { it.category != null } + com.expensetracker.app.data.model.BudgetLimit(null, baseBudget)
                 val summary = buildMonthlySummary(totals, cycleLimits)
-                val matchedBillIds = matchedBillExpenseIds.toSet()
-                val matchedBillSpend = calendarExpenses.filter { it.id in matchedBillIds && !it.isIncome }.sumOf { it.amountMinor }
                 DashboardUiState(
                     yearMonth = displayedMonth,
-                    totalSpentMinor = calendarExpenses.filter { !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
+                    // Actual spending includes every outgoing transaction: paid bills plus other expenses.
+                    totalSpentMinor = calendarExpenses.filterNot { it.isIncome }.sumOf { it.amountMinor },
                     totalIncomeMinor = incomeTotal,
                     overallLimitMinor = baseBudget,
                     carryForwardMinor = carryForward,
@@ -109,9 +108,9 @@ class DashboardViewModel(
                         .sortedByDescending { it.createdAtEpochMillis }
                         .take(5),
                     selectedDate = selectedDay,
-                    selectedDaySpentMinor = calendarExpenses.filter { it.date == selectedDay && !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
-                    // Cumulative non-bill spending from the first day of this budget month through the selected date.
-                    spentThroughSelectedDateMinor = calendarExpenses.filter { it.date <= selectedDay && !it.isIncome && it.id !in matchedBillIds }.sumOf { it.amountMinor },
+                    selectedDaySpentMinor = calendarExpenses.filter { it.date == selectedDay && !it.isIncome }.sumOf { it.amountMinor },
+                    // Cumulative actual spending (paid bills plus other expenses) through the selected date.
+                    spentThroughSelectedDateMinor = calendarExpenses.filter { it.date <= selectedDay && !it.isIncome }.sumOf { it.amountMinor },
                     // Count every outgoing transaction (including rent and bill payments) from the previous month's final day through this month's final day.
                     purseSpentMinor = allExpenses.filter { !it.isIncome && it.date >= displayedMonth.minusMonths(1).atEndOfMonth() && it.date <= displayedMonth.atEndOfMonth() }.sumOf { it.amountMinor },
                     selectedDayExpenses = calendarExpenses.filter { it.date == selectedDay }
