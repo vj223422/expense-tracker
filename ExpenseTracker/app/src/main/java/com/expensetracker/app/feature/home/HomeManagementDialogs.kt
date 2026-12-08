@@ -110,7 +110,7 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(14.dp), color = if (isDark) darkSuccess else (if (isDark) darkSuccess else Color(0xFF00C853)).copy(alpha = .14f)) {
+                Surface(shape = RoundedCornerShape(14.dp), color = (if (isDark) darkSuccess else Color(0xFF00C853)).copy(alpha = .14f)) {
                     Icon(Icons.Default.AccountBalanceWallet, null, tint = Color(0xFF00C853), modifier = Modifier.padding(12.dp).size(24.dp))
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -180,10 +180,10 @@ private fun RecurringBillsSheet(
     var editor by remember { mutableStateOf<BillRow?>(null) }
     var adding by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<BillRow?>(null) }
-    val surface = if (isDark) DialogDark else Color(0xFFFFFEFD)
+    val surface = if (isDark) darkSurface else Color(0xFFFFFEFD)
     val rowSurface = if (isDark) darkSurfaceElevated else RowLight
-    val foreground = if (isDark) Color(0xFFF7F7FA) else Color(0xFF171820)
-    val muted = if (isDark) Color(0xFFC4C5CC) else Color(0xFF555762)
+    val foreground = if (isDark) darkTextPrimary else Color(0xFF171820)
+    val muted = if (isDark) darkTextSecondary else Color(0xFF555762)
     val paidTotal = rows.sumOf { if (draftPaid[it.bill.id] == true) it.bill.amountMinor else 0L }
     val pendingTotal = rows.sumOf { if (draftPaid[it.bill.id] != true) it.bill.amountMinor else 0L }
     val total = paidTotal + pendingTotal
@@ -206,10 +206,10 @@ private fun RecurringBillsSheet(
                 }
                 IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Close", tint = muted) }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 18.dp).background(if (isDark) Color(0xFF252731) else Color(0xFFF4F1F0), RoundedCornerShape(18.dp)).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 18.dp).background(if (isDark) darkSurfaceElevated else Color(0xFFF4F1F0), RoundedCornerShape(18.dp)).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 SummaryMetric("Total Bills", total.formatAsCurrency(), Icons.Default.ReceiptLong, Color(0xFFA855F7), foreground, Modifier.weight(1f))
-                SummaryMetric("Paid", paidTotal.formatAsCurrency(), Icons.Default.CheckCircle, if (isDark) Color(0xFF00C853) else Color(0xFF0A9F50), foreground, Modifier.weight(1f))
-                SummaryMetric("Pending", pendingTotal.formatAsCurrency(), Icons.Default.Schedule, if (isDark) if (isDark) darkWarning else Color(0xFFFFB020) else Color(0xFFC87500), foreground, Modifier.weight(1f))
+                SummaryMetric("Paid", paidTotal.formatAsCurrency(), Icons.Default.CheckCircle, if (isDark) darkSuccess else Color(0xFF0A9F50), foreground, Modifier.weight(1f))
+                SummaryMetric("Pending", pendingTotal.formatAsCurrency(), Icons.Default.Schedule, if (isDark) darkWarning else Color(0xFFC87500), foreground, Modifier.weight(1f))
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                 Text("Your Bills (${rows.size})", Modifier.weight(1f), color = foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -236,7 +236,7 @@ private fun RecurringBillsSheet(
                             modifier = Modifier.fillMaxWidth().clickable { editor = row; adding = false },
                             shape = RoundedCornerShape(16.dp),
                             color = rowSurface,
-                            border = BorderStroke(1.dp, if (isDark) Color(0xFF383A45) else Color(0xFFE4E0E2)),
+                            border = BorderStroke(1.dp, if (isDark) Color(0xFF3A4048) else Color(0xFFE4E0E2)),
                             shadowElevation = if (isDark) 1.dp else 2.dp,
                         ) {
                             Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
