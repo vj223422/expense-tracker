@@ -39,8 +39,9 @@ data class DashboardUiState(
             (totalSpentMinor.toDouble() / it.toDouble()).toFloat()
         } ?: 0f
 
-    val remainingMinor: Long?
-        get() = effectiveBudgetMinor?.minus(totalSpentMinor)
+    /** Remaining uncommitted spending money after reservations and bill settlements. */
+    val remainingMinor: Long
+        get() = purseMinor
 }
 
 sealed interface DashboardEffect {
