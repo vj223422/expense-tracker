@@ -172,7 +172,7 @@ private fun RecurringBillsSheet(
         sheetState = sheetState,
         containerColor = surface,
         scrimColor = Color.Black.copy(alpha = .62f),
-        dragHandle = { Surface(Modifier.padding(vertical = 8.dp).size(width = 38.dp, height = 4.dp), color = muted.copy(alpha = .45f), shape = CircleShape) },
+        dragHandle = { Surface(modifier = Modifier.padding(vertical = 8.dp).size(width = 38.dp, height = 4.dp), color = muted.copy(alpha = .45f), shape = CircleShape) },
     ) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(.92f).padding(horizontal = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
