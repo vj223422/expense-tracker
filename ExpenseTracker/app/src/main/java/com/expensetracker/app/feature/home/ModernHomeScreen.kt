@@ -18,9 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Wifi
@@ -41,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.designsystem.CategoryProgressRow
+import com.expensetracker.app.core.designsystem.ThemeModeSwitch
+import com.expensetracker.app.data.prefs.ThemeMode
 import com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.feature.bills.BillsViewModel
 import com.expensetracker.app.feature.dashboard.DashboardViewModel
@@ -62,7 +62,8 @@ fun ModernHomeScreen(
     onAddSpending: () -> Unit,
     onBillsClick: () -> Unit,
     onMonthClick: () -> Unit,
-    onThemeToggle: () -> Unit,
+    isDark: Boolean,
+    onThemeSelected: (ThemeMode) -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
     billsViewModel: BillsViewModel = koinViewModel(),
     budgetsViewModel: BudgetsViewModel = koinViewModel(),
@@ -94,7 +95,7 @@ fun ModernHomeScreen(
     val accent = Color(0xFFFF6508)
     val positive = Color(0xFF00C853)
     val negative = Color(0xFFFF5252)
-    val isLight = MaterialTheme.colorScheme.background.red > 0.5f
+    val isLight = !isDark
     val hiddenAmount = "₹ ••••••"
 
     LazyColumn(
@@ -129,17 +130,11 @@ fun ModernHomeScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        IconButton(
-                            onClick = onThemeToggle,
-                            modifier = Modifier.size(48.dp),
-                        ) {
-                            Icon(
-                                if (isLight) Icons.Default.DarkMode else Icons.Default.LightMode,
-                                contentDescription = if (isLight) "Switch to dark mode" else "Switch to light mode",
-                                tint = HeroWhite,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
+                        ThemeModeSwitch(
+                            isDark = isDark,
+                            onThemeSelected = onThemeSelected,
+                            modifier = Modifier,
+                        )
                     }
 
                     Column(
@@ -156,7 +151,7 @@ fun ModernHomeScreen(
                                     if (balanceVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
                                     contentDescription = if (balanceVisible) "Hide amounts" else "Show amounts",
                                     tint = HeroWhite,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier.size(16.dp),
                                 )
                             }
                         }
@@ -323,7 +318,7 @@ fun ModernHomeScreen(
                     }
                 } else {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val cardWidth = if (maxWidth >= 600.dp) maxWidth * .38f else maxWidth * .70f
+                        val cardWidth = ((maxWidth - 52.dp) / 2).coerceAtLeast(120.dp)
                         LazyRow(
                             state = billListState,
                             contentPadding = PaddingValues(horizontal = 20.dp),
@@ -428,9 +423,9 @@ private fun BillCarouselCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, cardBorder),
         shadowElevation = if (isDark) 2.dp else 1.dp,
     ) {
-        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(Modifier.size(36.dp), shape = CircleShape, color = iconBackground) {
+                Surface(Modifier.size(32.dp), shape = CircleShape, color = iconBackground) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(icon, null, tint = iconTint, modifier = Modifier.size(18.dp))
                     }
@@ -453,11 +448,11 @@ private fun BillCarouselCard(
                     )
                 }
             }
-            Text(name, color = cardForeground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (visible) amount else "••••", color = cardForeground, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(name, color = cardForeground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (visible) amount else "••••", color = cardForeground, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CalendarMonth, null, tint = cardMuted, modifier = Modifier.size(13.dp))
-                Text(dueLabel, color = cardMuted, fontSize = 11.sp, modifier = Modifier.padding(start = 6.dp))
+                Icon(Icons.Default.CalendarMonth, null, tint = cardMuted, modifier = Modifier.size(12.dp))
+                Text(dueLabel, color = cardMuted, fontSize = 10.sp, modifier = Modifier.padding(start = 5.dp))
             }
         }
     }
