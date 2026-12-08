@@ -30,7 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.expensetracker.app.core.util.formatAsCurrency
+import com.expensetracker.app.core.theme.darkAccent\nimport com.expensetracker.app.core.theme.darkBackground\nimport com.expensetracker.app.core.theme.darkError\nimport com.expensetracker.app.core.theme.darkSuccess\nimport com.expensetracker.app.core.theme.darkSurface\nimport com.expensetracker.app.core.theme.darkSurfaceElevated\nimport com.expensetracker.app.core.theme.darkTextMuted\nimport com.expensetracker.app.core.theme.darkTextPrimary\nimport com.expensetracker.app.core.theme.darkTextSecondary\nimport com.expensetracker.app.core.theme.darkWarning\nimport com.expensetracker.app.core.util.formatAsCurrency
 import com.expensetracker.app.core.util.parseAmountToMinorUnits
 import com.expensetracker.app.feature.bills.BillRow
 import com.expensetracker.app.feature.bills.BillsViewModel
@@ -39,9 +39,9 @@ import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
 
 private val DialogOrange = Color(0xFFFF6508)
-private val DialogDark = Color(0xFF171820)
+private val DialogDark = Color(0xFF22262C)
 private val DialogLight = Color(0xFFFFFEFD)
-private val RowDark = Color(0xFF20222B)
+private val RowDark = Color(0xFF292E35)
 private val RowLight = Color(0xFFFFFFFF)
 private val DialogMutedDark = Color(0xFF9295A1)
 private val DialogMutedLight = Color(0xFF777985)
@@ -87,9 +87,9 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
     }
     val parsed = amount.parseAmountToMinorUnits()
     val valid = parsed != null && parsed > 0 && amount != (amountMinor?.let { String.format(Locale.US, "%.2f", it / 100.0) } ?: "")
-    val surface = if (isDark) DialogDark else DialogLight
-    val foreground = if (isDark) Color(0xFFF7F7FA) else Color(0xFF171820)
-    val muted = if (isDark) Color(0xFFC4C5CC) else Color(0xFF555762)
+    val surface = if (isDark) darkSurface else DialogLight
+    val foreground = if (isDark) darkTextPrimary else Color(0xFF171820)
+    val muted = if (isDark) darkTextSecondary else Color(0xFF555762)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
@@ -110,7 +110,7 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFF00C853).copy(alpha = .14f)) {
+                Surface(shape = RoundedCornerShape(14.dp), color = if (isDark) darkSuccess else (if (isDark) darkSuccess else Color(0xFF00C853)).copy(alpha = .14f)) {
                     Icon(Icons.Default.AccountBalanceWallet, null, tint = Color(0xFF00C853), modifier = Modifier.padding(12.dp).size(24.dp))
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -132,11 +132,11 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = DialogOrange,
-                        unfocusedBorderColor = if (isDark) Color(0xFF383A45) else Color(0xFFE4E0E2),
+                        focusedBorderColor = if (isDark) darkAccent else DialogOrange,
+                        unfocusedBorderColor = if (isDark) Color(0xFF3A4048) else Color(0xFFE4E0E2),
                         focusedTextColor = foreground,
                         unfocusedTextColor = foreground,
-                        cursorColor = DialogOrange,
+                        cursorColor = if (isDark) darkAccent else DialogOrange,
                     ),
                 )
                 Text("This is your total budget for the month.", color = muted, fontSize = 12.sp)
@@ -151,9 +151,9 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
                     onClick = { parsed?.let(onSave) },
                     enabled = valid,
                     modifier = Modifier.weight(1f).height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = DialogOrange),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (isDark) darkAccent else DialogOrange),
                     shape = RoundedCornerShape(16.dp),
-                ) { Text("Save Budget", color = Color.White) }
+                ) { Text("Save Budget", color = if (isDark) Color(0xFF21170F) else Color.White) }
             }
         }
     }
@@ -181,7 +181,7 @@ private fun RecurringBillsSheet(
     var adding by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<BillRow?>(null) }
     val surface = if (isDark) DialogDark else Color(0xFFFFFEFD)
-    val rowSurface = if (isDark) RowDark else RowLight
+    val rowSurface = if (isDark) darkSurfaceElevated else RowLight
     val foreground = if (isDark) Color(0xFFF7F7FA) else Color(0xFF171820)
     val muted = if (isDark) Color(0xFFC4C5CC) else Color(0xFF555762)
     val paidTotal = rows.sumOf { if (draftPaid[it.bill.id] == true) it.bill.amountMinor else 0L }
@@ -209,14 +209,14 @@ private fun RecurringBillsSheet(
             Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 18.dp).background(if (isDark) Color(0xFF252731) else Color(0xFFF4F1F0), RoundedCornerShape(18.dp)).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 SummaryMetric("Total Bills", total.formatAsCurrency(), Icons.Default.ReceiptLong, Color(0xFFA855F7), foreground, Modifier.weight(1f))
                 SummaryMetric("Paid", paidTotal.formatAsCurrency(), Icons.Default.CheckCircle, if (isDark) Color(0xFF00C853) else Color(0xFF0A9F50), foreground, Modifier.weight(1f))
-                SummaryMetric("Pending", pendingTotal.formatAsCurrency(), Icons.Default.Schedule, if (isDark) Color(0xFFFFB020) else Color(0xFFC87500), foreground, Modifier.weight(1f))
+                SummaryMetric("Pending", pendingTotal.formatAsCurrency(), Icons.Default.Schedule, if (isDark) if (isDark) darkWarning else Color(0xFFFFB020) else Color(0xFFC87500), foreground, Modifier.weight(1f))
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                 Text("Your Bills (${rows.size})", Modifier.weight(1f), color = foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                OutlinedButton(onClick = { adding = true; editor = null }, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, DialogOrange)) {
-                    Icon(Icons.Default.Add, null, tint = DialogOrange, modifier = Modifier.size(17.dp))
+                OutlinedButton(onClick = { adding = true; editor = null }, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, if (isDark) darkAccent else DialogOrange)) {
+                    Icon(Icons.Default.Add, null, tint = if (isDark) darkAccent else DialogOrange, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Add Bill", color = DialogOrange)
+                    Text("Add Bill", color = if (isDark) darkAccent else DialogOrange)
                 }
             }
             if (rows.isEmpty()) {
@@ -280,7 +280,7 @@ private fun RecurringBillsSheet(
             onDismissRequest = { deleteTarget = null },
             title = { Text("Remove bill?") },
             text = { Text("This will stop future recurring bill tracking. Existing expense transactions are not deleted.") },
-            confirmButton = { TextButton(onClick = { onDelete(target.bill.id); deleteTarget = null }) { Text("Remove", color = Color(0xFFFF5252)) } },
+            confirmButton = { TextButton(onClick = { onDelete(target.bill.id); deleteTarget = null }) { Text("Remove", color = if (isDark) darkError else Color(0xFFFF5252)) } },
             dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
         )
     }
