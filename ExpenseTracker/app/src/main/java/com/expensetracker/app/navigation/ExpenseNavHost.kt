@@ -47,7 +47,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                 if (showDock) {
                     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 14.dp), contentAlignment = Alignment.Center) {
                         Surface(
-                            modifier = Modifier.fillMaxWidth().widthIn(max = 340.dp).padding(horizontal = 20.dp).height(68.dp),
+                            modifier = Modifier.fillMaxWidth().widthIn(max = 300.dp).padding(horizontal = 24.dp).height(58.dp),
                             shape = RoundedCornerShape(999.dp),
                             color = Color.Transparent,
                             shadowElevation = 18.dp,
@@ -59,7 +59,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                                         if (dark) listOf(Color(0xC4191C2A), Color(0xD9191C2A), Color(0xC4191C2A))
                                         else listOf(Color(0xE6FFFFFF), Color(0xD9FFFFFF), Color(0xE6FFFFFF))
                                     ), RoundedCornerShape(999.dp)
-                                ).padding(horizontal = 12.dp),
+                                ).padding(horizontal = 8.dp),
                             ) {
                                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                                     IconButton(onClick = {
@@ -67,7 +67,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                                             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                                             launchSingleTop = true; restoreState = true
                                         }
-                                    }, modifier = Modifier.size(48.dp)) {
+                                    }, modifier = Modifier.size(40.dp)) {
                                         Icon(Icons.Default.Home, "Home", tint = if (route == Destination.Dashboard.route) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                                     }
                                     FloatingActionButton(
@@ -75,9 +75,9 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                                         shape = CircleShape,
                                         containerColor = Color(0xFFFF6508),
                                         contentColor = Color.White,
-                                        modifier = Modifier.size(56.dp),
+                                        modifier = Modifier.size(48.dp),
                                         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp, pressedElevation = 10.dp),
-                                    ) { Icon(Icons.Default.Add, "Add transaction", modifier = Modifier.size(24.dp)) }
+                                    ) { Icon(Icons.Default.Add, "Add transaction", modifier = Modifier.size(21.dp)) }
                                     IconButton(onClick = {
                                         nav.navigate(Destination.Transactions.route) {
                                             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
