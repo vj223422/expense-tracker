@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +34,7 @@ import org.koin.compose.koinInject
 fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavigationAction: String? = null, notificationExpenseId: Long? = null) {
     val prefs: AppPreferences = koinInject()
     val mode by prefs.themeMode.collectAsStateWithLifecycle(ThemeMode.SYSTEM)
+    val scope = rememberCoroutineScope()
     val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
     ExpenseTrackerTheme(darkTheme = dark) {
         val nav = rememberNavController()
@@ -97,6 +99,9 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                         onAddSpending = { nav.navigate(Destination.AddExpense.routeForAdd()) },
                         onBillsClick = { nav.navigate(Destination.Bills.route) },
                         onMonthClick = { nav.navigate(Destination.Budgets.route) },
+                        onThemeToggle = {
+                            scope.launch { prefs.setThemeMode(if (dark) ThemeMode.LIGHT else ThemeMode.DARK) }
+                        },
                     )
                 }
                 composable(Destination.Transactions.route) {
