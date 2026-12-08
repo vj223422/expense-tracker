@@ -90,21 +90,37 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
     val surface = if (isDark) DialogDark else DialogLight
     val foreground = if (isDark) Color(0xFFF7F7FA) else Color(0xFF171820)
     val muted = if (isDark) Color(0xFFC4C5CC) else Color(0xFF555762)
-    AlertDialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
+        sheetState = sheetState,
         containerColor = surface,
-        title = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF00C853).copy(alpha = .14f)) {
-                    Icon(Icons.Default.AccountBalanceWallet, null, tint = Color(0xFF00C853), modifier = Modifier.padding(13.dp).size(25.dp))
-                }
-                Spacer(Modifier.height(12.dp))
-                Text("Edit Budget", color = foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Set or update your monthly budget", color = muted, fontSize = 13.sp, fontWeight = FontWeight.Normal)
-            }
+        scrimColor = Color.Black.copy(alpha = .62f),
+        dragHandle = {
+            Box(
+                Modifier.padding(vertical = 8.dp).size(width = 38.dp, height = 4.dp)
+                    .background(muted.copy(alpha = .45f), CircleShape)
+            )
         },
-        text = {
+    ) {
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().imePadding()
+                .padding(horizontal = 24.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(14.dp), color = Color(0xFF00C853).copy(alpha = .14f)) {
+                    Icon(Icons.Default.AccountBalanceWallet, null, tint = Color(0xFF00C853), modifier = Modifier.padding(12.dp).size(24.dp))
+                }
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text("Edit Budget", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("Set your monthly spending limit", color = muted, fontSize = 13.sp)
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = "Close", tint = muted)
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Monthly Budget", color = foreground, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 OutlinedTextField(
@@ -125,14 +141,22 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
                 )
                 Text("This is your total budget for the month.", color = muted, fontSize = 12.sp)
             }
-        },
-        confirmButton = {
-            Button(onClick = { parsed?.let(onSave) }, enabled = valid, colors = ButtonDefaults.buttonColors(containerColor = DialogOrange), shape = RoundedCornerShape(16.dp)) { Text("Save", color = Color.White) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = muted) }
-        },
-    )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f).height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                ) { Text("Cancel", color = muted) }
+                Button(
+                    onClick = { parsed?.let(onSave) },
+                    enabled = valid,
+                    modifier = Modifier.weight(1f).height(52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = DialogOrange),
+                    shape = RoundedCornerShape(16.dp),
+                ) { Text("Save Budget", color = Color.White) }
+            }
+        }
+    }
 }
 
 @Composable
