@@ -323,7 +323,7 @@ fun ModernHomeScreen(
                     }
                 } else {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val cardWidth = if (maxWidth >= 600.dp) maxWidth * .47f else maxWidth * .80f
+                        val cardWidth = if (maxWidth >= 600.dp) maxWidth * .38f else maxWidth * .70f
                         LazyRow(
                             state = billListState,
                             contentPadding = PaddingValues(horizontal = 20.dp),
@@ -337,6 +337,7 @@ fun ModernHomeScreen(
                                     dueLabel = "Due on ${row.bill.dueDay} ${monthAbbreviation(state.selectedDate.monthValue)}",
                                     paid = row.paid,
                                     visible = balanceVisible,
+                                    isDark = !isLight,
                                     modifier = Modifier.width(cardWidth),
                                 )
                             }
@@ -404,46 +405,59 @@ private fun BillCarouselCard(
     dueLabel: String,
     paid: Boolean,
     visible: Boolean,
+    isDark: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val isInternet = name.contains("internet", true) || name.contains("wifi", true) || category.contains("internet", true)
     val icon = if (isInternet) Icons.Default.Wifi else if (category.contains("home", true) || name.contains("rent", true)) Icons.Default.Home else Icons.Default.ReceiptLong
     val iconTint = if (isInternet) Color(0xFFC084FC) else Color(0xFFFF9A62)
-    val iconBackground = if (isInternet) Color(0xFF2B1B4D) else Color(0xFF332019)
+    val iconBackground = if (isDark) {
+        if (isInternet) Color(0xFF2B1B4D) else Color(0xFF332019)
+    } else {
+        if (isInternet) Color(0xFFF1E7FF) else Color(0xFFFFEEE5)
+    }
+    val cardSurface = if (isDark) BillSurface else Color(0xFFFFFEFD)
+    val cardBorder = if (isDark) BillBorder else Color(0xFFE7E2E0)
+    val cardForeground = if (isDark) HeroWhite else Color(0xFF171820)
+    val cardMuted = if (isDark) Color(0xFF9295A1) else Color(0xFF777985)
 
     Surface(
-        modifier = modifier.heightIn(min = 142.dp),
-        shape = RoundedCornerShape(22.dp),
-        color = BillSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, BillBorder),
-        shadowElevation = 3.dp,
+        modifier = modifier.heightIn(min = 118.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = cardSurface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, cardBorder),
+        shadowElevation = if (isDark) 2.dp else 1.dp,
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(Modifier.size(44.dp), shape = CircleShape, color = iconBackground) {
+                Surface(Modifier.size(36.dp), shape = CircleShape, color = iconBackground) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, null, tint = iconTint, modifier = Modifier.size(21.dp))
+                        Icon(icon, null, tint = iconTint, modifier = Modifier.size(18.dp))
                     }
                 }
                 Spacer(Modifier.weight(1f))
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = if (paid) Color(0xFF123A2A) else Color(0xFF382719),
+                    color = if (paid) {
+                        if (isDark) Color(0xFF123A2A) else Color(0xFFE0F6E9)
+                    } else {
+                        if (isDark) Color(0xFF382719) else Color(0xFFFFF0DC)
+                    },
                 ) {
                     Text(
                         if (paid) "Paid" else "Pending",
-                        color = if (paid) Color(0xFF65D99A) else Color(0xFFFFB36B),
+                        color = if (paid) Color(0xFF0A9F50) else Color(0xFFC87500),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
             }
-            Text(name, color = HeroWhite, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (visible) amount else "••••", color = HeroWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(name, color = cardForeground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (visible) amount else "••••", color = cardForeground, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CalendarMonth, null, tint = Color(0xFF9295A1), modifier = Modifier.size(14.dp))
-                Text(dueLabel, color = Color(0xFF9295A1), fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
+                Icon(Icons.Default.CalendarMonth, null, tint = cardMuted, modifier = Modifier.size(13.dp))
+                Text(dueLabel, color = cardMuted, fontSize = 11.sp, modifier = Modifier.padding(start = 6.dp))
             }
         }
     }
@@ -467,7 +481,7 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
             close()
         }
         val gradient = if (isLight) {
-            listOf(Color(0xFF2D1014), Color(0xFF7A160E), Color(0xFFE64200), Color(0xFFF04408))
+            listOf(Color(0xFF54100E), Color(0xFF9E1B0D), Color(0xFFE83A08), Color(0xFFFF6A16))
         } else {
             listOf(Color(0xFF17070D), Color(0xFF5C0710), Color(0xFFB51A0B), Color(0xFFF04408))
         }
