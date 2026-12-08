@@ -30,6 +30,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.expensetracker.app.data.prefs.ThemeMode
+import com.expensetracker.app.core.theme.darkAccent
+import com.expensetracker.app.core.theme.darkAccentContainer
+import com.expensetracker.app.core.theme.darkOnAccent
+import com.expensetracker.app.core.theme.darkSurfaceElevated
+import com.expensetracker.app.core.theme.darkTextSecondary
 
 @Composable
 fun ThemeModeSwitch(
@@ -37,8 +42,8 @@ fun ThemeModeSwitch(
     onThemeSelected: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val trackColor = if (isDark) Color(0xFF292B35) else Color(0xFFF0EDEF)
-    val inactiveTint = if (isDark) Color(0xFFC4C5CC) else Color(0xFF666873)
+    val trackColor = if (isDark) darkSurfaceElevated else Color(0xFFF0EDEF)
+    val inactiveTint = if (isDark) darkTextSecondary else Color(0xFF666873)
 
     Box(
         modifier = modifier.width(96.dp).height(36.dp),
@@ -82,8 +87,8 @@ private fun ThemeSegment(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val animatedColor by animateColorAsState(
-        targetValue = if (selected) Color(0xFFFF6508) else Color.Transparent,
+    val isDarkTheme = androidx.compose.material3.MaterialTheme.colorScheme.background == com.expensetracker.app.core.theme.backgroundDark\n    val animatedColor by animateColorAsState(
+        targetValue = if (selected) if (isDarkTheme) darkAccent else Color(0xFFFF6508) else if (isDarkTheme) darkSurfaceElevated else Color.Transparent,
         animationSpec = tween(durationMillis = 200),
         label = "themeSegment",
     )
@@ -103,7 +108,7 @@ private fun ThemeSegment(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = if (selected) Color.White else inactiveTint,
+            tint = if (selected && isDarkTheme) darkOnAccent else if (selected) Color.White else inactiveTint,
             modifier = Modifier.size(18.dp),
         )
     }
