@@ -124,15 +124,15 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
                     Icon(Icons.Default.AccountBalanceWallet, null, tint = Color(0xFF00C853), modifier = Modifier.padding(12.dp).size(24.dp))
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text("Edit Budget", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text("Set your monthly spending limit", color = muted, fontSize = 13.sp)
+                    Text("Edit Opening Balance", color = foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("Set the starting amount in your account", color = muted, fontSize = 13.sp)
                 }
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Default.Close, contentDescription = "Close", tint = muted)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Monthly Budget", color = foreground, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text("Opening Balance", color = foreground, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 OutlinedTextField(
                     value = amount,
                     onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' }.let { raw -> if (raw.count { it == '.' } <= 1) raw else amount } },
@@ -149,7 +149,7 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
                         cursorColor = if (isDark) darkAccent else DialogOrange,
                     ),
                 )
-                Text("This is your total budget for the month.", color = muted, fontSize = 12.sp)
+                Text("This amount is your starting balance. Received money and expenses update it automatically.", color = muted, fontSize = 12.sp)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
@@ -163,7 +163,7 @@ private fun BudgetEditorSheet(amountMinor: Long?, isDark: Boolean, onDismiss: ()
                     modifier = Modifier.weight(1f).height(52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = if (isDark) darkAccent else DialogOrange),
                     shape = RoundedCornerShape(16.dp),
-                ) { Text("Save Budget", color = if (isDark) Color(0xFF21170F) else Color.White) }
+                ) { Text("Save Balance", color = if (isDark) Color(0xFF21170F) else Color.White) }
             }
         }
     }

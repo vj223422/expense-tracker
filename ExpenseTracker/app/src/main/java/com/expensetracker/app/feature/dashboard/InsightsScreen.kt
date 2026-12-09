@@ -46,7 +46,7 @@ fun InsightsScreen(viewModel: DashboardViewModel = koinViewModel()) {
             Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 InsightMetric("Income", state.totalIncomeMinor.formatAsCurrency(), Color(0xFF27833F))
                 InsightMetric("Expenses", state.totalSpentMinor.formatAsCurrency(), MaterialTheme.colorScheme.error)
-                InsightMetric("Budget", state.effectiveBudgetMinor?.formatAsCurrency() ?: "Not set", MaterialTheme.colorScheme.primary)
+                InsightMetric("Remaining", state.remainingMinor.formatAsCurrency(), MaterialTheme.colorScheme.primary)
             }
         }
         Surface(

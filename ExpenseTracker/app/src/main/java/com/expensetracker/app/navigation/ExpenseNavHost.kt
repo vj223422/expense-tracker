@@ -30,7 +30,6 @@ import com.expensetracker.app.data.prefs.AppPreferences
 import com.expensetracker.app.data.prefs.ThemeMode
 import com.expensetracker.app.feature.addexpense.AddExpenseScreen
 import com.expensetracker.app.feature.bills.BillsScreen
-import com.expensetracker.app.feature.budgets.BudgetsScreen
 import com.expensetracker.app.feature.home.ModernHomeScreen
 import com.expensetracker.app.feature.transactions.TransactionsScreen
 import org.koin.compose.koinInject
@@ -103,7 +102,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                     ModernHomeScreen(
                         onAddSpending = { nav.navigate(Destination.AddExpense.routeForAdd()) },
                         onBillsClick = { nav.navigate(Destination.Bills.route) },
-                        onMonthClick = { nav.navigate(Destination.Budgets.route) },
+                        onMonthClick = { nav.navigate(Destination.Transactions.route) },
                         isDark = dark,
                         onThemeSelected = { selectedMode ->
                             scope.launch { prefs.setThemeMode(selectedMode) }
@@ -114,7 +113,6 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                     TransactionsScreen(onEditExpenseClick = { nav.navigate(Destination.AddExpense.routeForEdit(it)) })
                 }
                 composable(Destination.Bills.route) { BillsScreen() }
-                composable(Destination.Budgets.route) { BudgetsScreen() }
                 composable(
                     route = Destination.AddExpense.route,
                     arguments = listOf(
