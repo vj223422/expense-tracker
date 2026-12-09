@@ -30,7 +30,7 @@ class TransactionsViewModel(private val expenseRepository:ExpenseRepository,prof
    val purseSpent=expenses.filter{!it.isIncome&&!it.date.isBefore(start)&&!it.date.isAfter(end)}.sumOf{it.amountMinor}
    val q=query.trim().lowercase()
    val rows=monthRows.filter{(filter==null||it.category==filter)&&(q.isEmpty()||listOf(it.note,it.category.displayName,it.amountMinor.toString()).any{v->v.lowercase().contains(q)})}
-   TransactionsUiState(expensesByDate=rows.groupBy{it.date}.entries.sortedByDescending{it.key}.map{(date,items)->DateGroup(date,items.sortedByDescending{it.createdAtEpochMillis},items.sumOf{if(it.isIncome)it.amountMinor else -it.amountMinor})},selectedCategoryFilter=filter,searchQuery=query,selectedMonth=month,monthlyIncomeMinor=income,monthlyExpenseMinor=expense,monthlyRemainingMinor=budget-purseSpent,monthlyBudgetMinor=budget.takeIf{it>0L},isLoading=false)
+   TransactionsUiState(expensesByDate=rows.groupBy{it.date}.entries.sortedByDescending{it.key}.map{(date,items)->DateGroup(date,items.sortedByDescending{it.createdAtEpochMillis},items.sumOf{if(it.isIncome)it.amountMinor else -it.amountMinor})},selectedCategoryFilter=filter,searchQuery=query,selectedMonth=month,monthlyIncomeMinor=income,monthlyExpenseMinor=expense,monthlyRemainingMinor=budget+income-purseSpent,monthlyBudgetMinor=null,isLoading=false)
   }
  }.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),TransactionsUiState())
  override fun onFilterChange(category:ExpenseCategory?){categoryFilter.value=category}
