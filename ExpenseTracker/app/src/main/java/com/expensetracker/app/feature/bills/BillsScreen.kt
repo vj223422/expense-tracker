@@ -1,6 +1,7 @@
 package com.expensetracker.app.feature.bills
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +61,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
     var category by remember { mutableStateOf("Other") }
     var dueDay by remember { mutableStateOf("1") }
     var showMonthPicker by remember { mutableStateOf(false) }
-    var displayedYear by remember(state.month) { mutableIntStateOf(state.month.year) }
+    var displayedYear by remember(state.month) { mutableStateOf(state.month.year) }
     val edgeBrush = Brush.linearGradient(listOf(Color(0xFFFFC078).copy(alpha = .72f), Color(0xFF59616B), Color(0xFF3A414A), Color(0xFFD99555).copy(alpha = .58f)))
 
     Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else Color(0xFFF6F8FC)).padding(20.dp)) {
