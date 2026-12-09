@@ -1,7 +1,9 @@
 package com.expensetracker.app.feature.bills
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +31,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +45,9 @@ import com.expensetracker.app.core.theme.darkTextPrimary
 import com.expensetracker.app.core.theme.darkSuccess
 import com.expensetracker.app.core.theme.darkWarning
 import org.koin.androidx.compose.koinViewModel
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
@@ -54,6 +59,9 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
     var amount by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Other") }
     var dueDay by remember { mutableStateOf("1") }
+    var showMonthPicker by remember { mutableStateOf(false) }
+    var displayedYear by remember(state.month) { mutableIntStateOf(state.month.year) }
+    val edgeBrush = Brush.linearGradient(listOf(Color(0xFFFFC078).copy(alpha = .72f), Color(0xFF59616B), Color(0xFF3A414A), Color(0xFFD99555).copy(alpha = .58f)))
 
     Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else Color(0xFFF6F8FC)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -63,12 +71,30 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
             }
             IconButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, contentDescription = "Add bill") }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-            IconButton(onClick = viewModel::previousMonth) { Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month") }
-            Text(state.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            IconButton(onClick = viewModel::nextMonth) { Icon(Icons.Default.ChevronRight, contentDescription = "Next month") }
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp),
+            shape = RoundedCornerShape(18.dp),
+            color = if (isDark) Color(0xFF22262C) else MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = viewModel::previousMonth) { Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month") }
+                Box(
+                    modifier = Modifier.weight(1f).clickable { displayedYear = state.month.year; showMonthPicker = true }.padding(vertical = 15.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(state.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                }
+                IconButton(onClick = viewModel::nextMonth) { Icon(Icons.Default.ChevronRight, contentDescription = "Next month") }
+            }
         }
-        Surface(shape = RoundedCornerShape(24.dp), color = if (isDark) darkSurface else Color(0xFF0E2147), modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = if (isDark) Color(0xFF22262C) else Color(0xFF0E2147),
+            border = BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = if (isDark) 8.dp else 1.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Column(Modifier.padding(20.dp)) {
                 Text("TOTAL RESERVED FOR BILLS", color = Color.White.copy(alpha = .7f))
                 Text(state.totalMinor.formatAsCurrency(), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
@@ -80,7 +106,13 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 16.dp)) {
                 items(state.rows, key = { it.bill.id }) { row ->
-                    Surface(shape = RoundedCornerShape(18.dp), color = if (isDark) darkSurface else Color.White, modifier = Modifier.fillMaxWidth()) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (isDark) Color(0xFF22262C) else Color.White,
+                        border = BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+                        shadowElevation = if (isDark) 5.dp else 0.dp,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = row.paid, onCheckedChange = { viewModel.setPaid(row.bill.id, it) })
                             Column(Modifier.weight(1f)) {
@@ -97,6 +129,47 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
                 }
             }
         }
+    }
+
+    if (showMonthPicker) {
+        val monthNames = java.time.Month.values().map { it.getDisplayName(TextStyle.FULL, Locale.getDefault()) }
+        AlertDialog(
+            onDismissRequest = { showMonthPicker = false },
+            containerColor = if (isDark) Color(0xFF22262C) else MaterialTheme.colorScheme.surface,
+            title = {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    IconButton(onClick = { displayedYear-- }) { Icon(Icons.Default.ChevronLeft, contentDescription = "Previous year") }
+                    Text(displayedYear.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = { displayedYear++ }) { Icon(Icons.Default.ChevronRight, contentDescription = "Next year") }
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    monthNames.chunked(3).forEachIndexed { rowIndex, rowMonths ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            rowMonths.forEachIndexed { columnIndex, monthName ->
+                                val monthNumber = rowIndex * 3 + columnIndex + 1
+                                val selected = displayedYear == state.month.year && monthNumber == state.month.monthValue
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable {
+                                        viewModel.changeMonth(YearMonth.of(displayedYear, monthNumber))
+                                        showMonthPicker = false
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (selected) MaterialTheme.colorScheme.primary else if (isDark) Color(0xFF292E35) else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (selected) null else BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+                                ) {
+                                    Box(Modifier.padding(vertical = 13.dp, horizontal = 3.dp), contentAlignment = Alignment.Center) {
+                                        Text(monthName.take(3), color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showMonthPicker = false }) { Text("Close") } },
+        )
     }
 
     if (showAdd) {
