@@ -90,8 +90,9 @@ fun ModernHomeScreen(
     var balanceVisible by remember { mutableStateOf(true) }
 
     // All headline values come from the same salary-cycle accounting state.
-    val balance = state.effectiveBalanceMinor ?: state.overallLimitMinor ?: 0L
     val spent = state.totalSpentMinor
+    // Balance is after actual spending; Left reserves only bills not yet paid.
+    val balance = (state.effectiveBalanceMinor ?: state.overallLimitMinor ?: 0L) - spent
     val purse = state.purseMinor
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
     val dailyAllowance = purse / daysLeft
@@ -204,7 +205,7 @@ fun ModernHomeScreen(
                 )
                 MetricDivider()
                 Metric(
-                    "Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.CalendarMonth,
+                    "Bills", bills.rows.filterNot { it.paid }.sumOf { it.bill.amountMinor }.formatAsCurrency(), Icons.Default.CalendarMonth,
                     Color(0xFFA855F7), Modifier.weight(1f), balanceVisible, onClick = { showBillsManager = true },
                 )
                 MetricDivider()
