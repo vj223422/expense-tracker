@@ -76,7 +76,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp),
             shape = RoundedCornerShape(18.dp),
             color = if (isDark) Color(0xFF22262C) else MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+            border = if (isDark) BorderStroke(1.dp, edgeBrush) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = viewModel::previousMonth) { Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month") }
