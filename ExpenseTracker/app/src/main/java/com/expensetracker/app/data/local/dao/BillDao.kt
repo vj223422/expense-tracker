@@ -20,6 +20,9 @@ interface BillDao {
     @Query("SELECT * FROM recurring_bills WHERE profileId = :profileId AND active = 1 ORDER BY dueDay, name")
     fun observeBills(profileId: Long): Flow<List<RecurringBillEntity>>
 
+    @Query("SELECT * FROM recurring_bills WHERE id = :billId")
+    suspend fun getBill(billId: Long): RecurringBillEntity?
+
     @Insert
     suspend fun insert(bill: RecurringBillEntity): Long
 
@@ -28,6 +31,9 @@ interface BillDao {
 
     @Query("UPDATE recurring_bills SET active = 0 WHERE id = :id")
     suspend fun deactivate(id: Long)
+
+    @Query("SELECT * FROM bill_payments WHERE billId = :billId AND month = :month LIMIT 1")
+    suspend fun getPayment(billId: Long, month: String): BillPaymentEntity?
 
     @Query("SELECT * FROM bill_payments WHERE month = :month AND billId IN (SELECT id FROM recurring_bills WHERE profileId = :profileId)")
     fun observePayments(profileId: Long, month: String): Flow<List<BillPaymentEntity>>
