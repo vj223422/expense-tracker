@@ -46,6 +46,7 @@ class BillsViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BillsState())
 
     fun previousMonth() { month.value = month.value.minusMonths(1) }
+    fun changeMonth(selected: YearMonth) { month.value = selected }
     fun nextMonth() { month.value = month.value.plusMonths(1) }
 
     fun add(name: String, category: String, amountMinor: Long, dueDay: Int) {
