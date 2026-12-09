@@ -115,9 +115,10 @@ class DashboardViewModel(
                 val billSettlementAdjustment = monthly.billSpends.sumOf {
                     it.reservedAmountMinor - it.paidAmountMinor
                 }
-                val effectiveBudgetMinor = baseBudget + incomeTotal + carryForward
-                val purseMinor = effectiveBudgetMinor - reservedBillsMinor -
-                    variableSpentMinor + billSettlementAdjustment
+                val effectiveBalanceMinor = baseBudget + incomeTotal + carryForward
+                val totalSpentMinor = variableSpentMinor + billPaidMinor
+                // Bills are informational; paid bill expenses are already included in totalSpentMinor.
+                val purseMinor = effectiveBalanceMinor - totalSpentMinor
                 fun billPaymentDate(spend: BillSpend): LocalDate =
                     Instant.ofEpochMilli(spend.paidAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
                 val selectedDayBillPaid = monthly.billSpends
@@ -132,7 +133,7 @@ class DashboardViewModel(
                 DashboardUiState(
                     yearMonth = displayedMonth,
                     // Spent is actual paid bills plus all other expenses in this salary cycle.
-                    totalSpentMinor = variableSpentMinor + billPaidMinor,
+                    totalSpentMinor = totalSpentMinor,
                     totalIncomeMinor = incomeTotal,
                     overallLimitMinor = baseBudget,
                     carryForwardMinor = carryForward,
@@ -178,7 +179,7 @@ class DashboardViewModel(
                 ?: YearMonth.now()
             val incomeMinor = expenseRepository.observeIncomeTotal(profileId, month).first()
             val carryForwardMinor = appPreferences.getCarryForward(profileId, month.toString())
-            val baseBudgetMinor = (effectiveBudgetMinor - incomeMinor - carryForwardMinor).coerceAtLeast(0L)
+            val baseBudgetMinor = effectiveBudgetMinor.coerceAtLeast(0L)
             // Persist the source-of-truth value before updating the Room flow.
             // The dashboard recomputes when observeLimits emits; writing preferences
             // afterwards could leave that recomputation reading the previous budget.
@@ -187,7 +188,7 @@ class DashboardViewModel(
             when (val result = budgetRepository.setLimit(profileId, null, baseBudgetMinor)) {
                 is BudgetSaveResult.Success -> {
                     _showBudgetEditor.value = false
-                    _effects.send(DashboardEffect.ShowMessage("Monthly budget updated"))
+                    _effects.send(DashboardEffect.ShowMessage("Opening balance updated"))
                 }
                 is BudgetSaveResult.Error -> _effects.send(DashboardEffect.ShowError(result.message))
             }
