@@ -92,7 +92,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = if (isDark) Color(0xFF22262C) else Color(0xFF0E2147),
-            border = BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+            border = if (isDark) BorderStroke(1.dp, edgeBrush) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             shadowElevation = if (isDark) 8.dp else 1.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -110,7 +110,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = if (isDark) Color(0xFF22262C) else Color.White,
-                        border = BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+                        border = if (isDark) BorderStroke(1.dp, edgeBrush) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         shadowElevation = if (isDark) 5.dp else 0.dp,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -158,7 +158,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
                                     },
                                     shape = RoundedCornerShape(12.dp),
                                     color = if (selected) MaterialTheme.colorScheme.primary else if (isDark) Color(0xFF292E35) else MaterialTheme.colorScheme.surfaceVariant,
-                                    border = if (selected) null else BorderStroke(1.dp, if (isDark) edgeBrush else MaterialTheme.colorScheme.outlineVariant),
+                                    border = if (selected) null else if (isDark) BorderStroke(1.dp, edgeBrush) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 ) {
                                     Box(Modifier.padding(vertical = 13.dp, horizontal = 3.dp), contentAlignment = Alignment.Center) {
                                         Text(monthName.take(3), color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
