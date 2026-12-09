@@ -111,14 +111,17 @@ class DashboardViewModel(
                 val variableCycleExpenses = monthly.budgetExpenses.filter { !it.isIncome && it.id !in matchedBillIds }
                 val variableSpentMinor = variableCycleExpenses.sumOf { it.amountMinor }
                 val billPaidMinor = monthly.billSpends.sumOf { it.paidAmountMinor }
-                val reservedBillsMinor = monthly.bills.sumOf { it.amountMinor }
-                val billSettlementAdjustment = monthly.billSpends.sumOf {
-                    it.reservedAmountMinor - it.paidAmountMinor
-                }
+                val paidBillIds = monthly.billSpends.mapTo(mutableSetOf()) { it.billId }
+                // Only unpaid bills remain reserved. Paid bills are already included in
+                // actual spending through their linked transaction and must not be deducted twice.
+                val reservedBillsMinor = monthly.bills
+                    .filter { it.id !in paidBillIds }
+                    .sumOf { it.amountMinor }
                 val effectiveBalanceMinor = baseBudget + incomeTotal + carryForward
                 val totalSpentMinor = variableSpentMinor + billPaidMinor
-                // Bills are informational; paid bill expenses are already included in totalSpentMinor.
-                val purseMinor = effectiveBalanceMinor - totalSpentMinor
+                // Balance is funds remaining after actual spending; Left deducts pending bill reservations.
+                val balanceAfterSpentMinor = effectiveBalanceMinor - totalSpentMinor
+                val purseMinor = balanceAfterSpentMinor - reservedBillsMinor
                 fun billPaymentDate(spend: BillSpend): LocalDate =
                     Instant.ofEpochMilli(spend.paidAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
                 val selectedDayBillPaid = monthly.billSpends
