@@ -28,7 +28,8 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -139,22 +140,7 @@ fun TransactionsScreen(
                         secondary = secondary,
                         onPrevious = viewModel::onPreviousMonth,
                         onNext = viewModel::onNextMonth,
-                    )
-
-                    MonthlySummaryCard(
-                        month = state.selectedMonth,
-                        spent = state.monthlyExpenseMinor,
-                        income = state.monthlyIncomeMinor,
-                        purse = state.monthlyRemainingMinor,
-                        isDark = isDark,
-                        surface = card,
-                        outline = outline,
-                        foreground = foreground,
-                        secondary = secondary,
-                        positive = positive,
-                        negative = negative,
-                        accent = accent,
-                        accentContainer = accentContainer,
+                        onSelectMonth = viewModel::onMonthChange,
                     )
 
                     OutlinedTextField(
@@ -302,7 +288,9 @@ private fun MonthSelector(
     secondary: Color,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
+    onSelectMonth: (YearMonth) -> Unit,
 ) {
+    var pickerExpanded by remember { mutableStateOf(false) }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -310,200 +298,104 @@ private fun MonthSelector(
         border = BorderStroke(1.dp, outline),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onPrevious) {
-                Icon(
-                    Icons.Default.ChevronLeft,
-                    contentDescription = "Previous month",
-                    tint = secondary,
+                Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month", tint = secondary)
+            }
+            Box(
+                modifier = Modifier.weight(1f).clickable { pickerExpanded = true }.padding(vertical = 15.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())),
+                    color = foreground,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
                 )
             }
-            Text(
-                text = month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())),
-                modifier = Modifier.weight(1f),
-                color = foreground,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
             IconButton(onClick = onNext) {
-                Icon(
-                    Icons.Default.ChevronRight,
-                    contentDescription = "Next month",
-                    tint = secondary,
-                )
+                Icon(Icons.Default.ChevronRight, contentDescription = "Next month", tint = secondary)
             }
         }
     }
-}
 
-@Composable
-private fun MonthlySummaryCard(
-    month: YearMonth,
-    spent: Long,
-    income: Long,
-    purse: Long,
-    isDark: Boolean,
-    surface: Color,
-    outline: Color,
-    foreground: Color,
-    secondary: Color,
-    positive: Color,
-    negative: Color,
-    accent: Color,
-    accentContainer: Color,
-) {
-    val dateFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
-    val dateRange = "${month.atDay(1).format(dateFormatter)} – ${month.atEndOfMonth().format(dateFormatter)}"
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = surface,
-        border = BorderStroke(1.dp, outline),
-        shadowElevation = if (isDark) 2.dp else 0.dp,
-    ) {
-        Column(
-            modifier = Modifier.padding(17.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(17.dp),
-                    color = accentContainer,
-                    modifier = Modifier.size(54.dp),
+    if (pickerExpanded) {
+        var displayedYear by remember(month) { mutableStateOf(month.year) }
+        val monthNames = java.time.Month.values().map {
+            it.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
+        }
+        AlertDialog(
+            onDismissRequest = { pickerExpanded = false },
+            containerColor = surface,
+            titleContentColor = foreground,
+            textContentColor = secondary,
+            title = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.CalendarMonth,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(26.dp),
-                        )
+                    IconButton(onClick = { displayedYear-- }) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = "Previous year", tint = secondary)
                     }
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        "Monthly Summary",
+                        displayedYear.toString(),
                         color = foreground,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text(
-                        dateRange,
-                        color = secondary,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    IconButton(onClick = { displayedYear++ }) {
+                        Icon(Icons.Default.ChevronRight, contentDescription = "Next year", tint = secondary)
+                    }
                 }
-            }
-
-            HorizontalDivider(color = outline.copy(alpha = if (isDark) 0.75f else 0.65f))
-
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val fontScale = LocalDensity.current.fontScale
-                val compact = maxWidth < 380.dp || fontScale > 1.15f
-                if (compact) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            SummaryMetric(
-                                label = "Spent",
-                                value = spent.formatAsCurrency(),
-                                valueColor = foreground,
-                                modifier = Modifier.weight(1f),
-                            )
-                            SummaryMetric(
-                                label = "Income",
-                                value = income.formatAsCurrency(),
-                                valueColor = positive,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        SummaryMetric(
-                            label = "Purse remaining",
-                            value = purse.formatAsCurrency(),
-                            valueColor = if (purse >= 0L) positive else negative,
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    monthNames.chunked(3).forEachIndexed { rowIndex, rowMonths ->
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SummaryMetric(
-                            label = "Spent",
-                            value = spent.formatAsCurrency(),
-                            valueColor = foreground,
-                            modifier = Modifier.weight(1f),
-                        )
-                        VerticalMetricDivider(outline)
-                        SummaryMetric(
-                            label = "Income",
-                            value = income.formatAsCurrency(),
-                            valueColor = positive,
-                            modifier = Modifier.weight(1f),
-                        )
-                        VerticalMetricDivider(outline)
-                        SummaryMetric(
-                            label = "Purse",
-                            value = purse.formatAsCurrency(),
-                            valueColor = if (purse >= 0L) positive else negative,
-                            modifier = Modifier.weight(1f),
-                        )
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rowMonths.forEachIndexed { columnIndex, name ->
+                                val monthNumber = rowIndex * 3 + columnIndex + 1
+                                val selected = displayedYear == month.year && monthNumber == month.monthValue
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable {
+                                        onSelectMonth(YearMonth.of(displayedYear, monthNumber))
+                                        pickerExpanded = false
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = if (selected) null else BorderStroke(1.dp, outline),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(vertical = 13.dp, horizontal = 3.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            name.take(3),
+                                            color = if (selected) MaterialTheme.colorScheme.onPrimary else foreground,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SummaryMetric(
-    label: String,
-    value: String,
-    valueColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = value,
-            color = valueColor,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
+            },
+            confirmButton = {
+                TextButton(onClick = { pickerExpanded = false }) {
+                    Text("Close", color = MaterialTheme.colorScheme.primary)
+                }
+            },
         )
     }
-}
-
-@Composable
-private fun VerticalMetricDivider(color: Color) {
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 7.dp)
-            .width(1.dp)
-            .height(42.dp)
-            .background(color),
-    )
 }
 
 @Composable
