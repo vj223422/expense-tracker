@@ -46,17 +46,47 @@ class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao, private val budg
             appPreferences.setLastNotifiedTier("${profileId}_${budgetMonth}_$OVERALL_BUDGET_KEY", AlertTier.NONE.ordinal)
             return@withContext AddExpenseResult.Success(emptyList(), expenseId)
         }
-        // Auto-mark a bill paid only when exactly one unpaid recurring bill has this amount.
-        // Ambiguous equal-amount bills are left untouched for the user to mark manually.
+
+        // Amount is the primary match: a single unpaid bill with this exact amount
+        // is settled even when the SMS merchant text differs from the bill label.
+        // If multiple unpaid bills share the amount, require a unique name + amount
+        // match. Name-only matches are never considered.
         try {
             val billMonth = YearMonth.from(date).toString()
-            val matches = billDao.findUnpaidExactAmount(profileId, billMonth, amountMinor)
-            if (matches.size == 1) {
-                billDao.markPaid(BillPaymentEntity(matches.single(), billMonth, now, expenseId))
+            val amountMatches = billDao.findUnpaidExactAmount(profileId, billMonth, amountMinor)
+            val matchedBillId = when {
+                amountMatches.size == 1 -> amountMatches.single()
+                amountMatches.size > 1 -> {
+                    val merchantTokens = billMatchTokens(note)
+                    val namedMatches = amountMatches.filter { billId ->
+                        val bill = billDao.getBill(billId)
+                        bill != null && billMatchTokens(bill.name).any(merchantTokens::contains)
+                    }
+                    namedMatches.singleOrNull()
+                }
+                else -> null
+            }
+            if (matchedBillId != null) {
+                billDao.markPaid(BillPaymentEntity(matchedBillId, billMonth, now, expenseId))
             }
         } catch (_: SQLiteException) { /* Keep saving the expense even if bill matching fails. */ }
+
         val alerts = try { evaluateAndNotify(profileId, budgetMonth, category) } catch (_: SQLiteException) { emptyList() }
         AddExpenseResult.Success(alerts, expenseId)
+    }
+
+    /**
+     * Token-based name comparison is only a tie-breaker between bills that already
+     * matched the transaction amount. Generic billing words are ignored so labels
+     * such as "Netflix subscription" can match an SMS merchant "NETFLIX".
+     */
+    private fun billMatchTokens(value: String): Set<String> {
+        val ignored = setOf("the", "a", "an", "bill", "payment", "paid", "subscription", "monthly", "autopay", "auto", "debit", "debited", "to", "from", "ref", "sms", "upi")
+        return Regex("[a-z0-9]+")
+            .findAll(value.lowercase())
+            .map { it.value }
+            .filter { it.length >= 3 && it !in ignored }
+            .toSet()
     }
 
     override suspend fun getExpenseById(id: Long, profileId: Long): Expense? = withContext(ioDispatcher) { expenseDao.getById(id, profileId)?.toDomain() }
@@ -72,7 +102,7 @@ class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao, private val budg
         fuelLogDao.deleteByExpenseId(expense.id)
     }
     override suspend fun restoreExpense(expense: Expense): AddExpenseResult = withContext(ioDispatcher) {
-        try { expenseDao.insert(expense.toEntity()) } catch (_: SQLiteException) { return@withContext AddExpenseResult.Error("Couldn't restore expense — local storage error.") }
+        try { expenseDao.insert(expense.toEntity()) } catch (_: SQLiteException) { return@withContext AddExpenseResult.Error("Couldn't restore transaction — local storage error.") }
         if (expense.isIncome) return@withContext AddExpenseResult.Success(emptyList())
         val budgetMonth = expense.budgetMonth.ifBlank { YearMonth.from(expense.date).toString() }
         val alerts = try { evaluateAndNotify(expense.profileId, budgetMonth, expense.category) } catch (_: SQLiteException) { emptyList() }
