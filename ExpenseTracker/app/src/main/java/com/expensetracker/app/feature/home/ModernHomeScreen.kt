@@ -90,7 +90,7 @@ fun ModernHomeScreen(
     var balanceVisible by remember { mutableStateOf(true) }
 
     // All headline values come from the same salary-cycle accounting state.
-    val budget = state.effectiveBudgetMinor ?: state.overallLimitMinor ?: 0L
+    val balance = state.effectiveBalanceMinor ?: state.overallLimitMinor ?: 0L
     val spent = state.totalSpentMinor
     val purse = state.purseMinor
     val daysLeft = (state.yearMonth.lengthOfMonth() - state.selectedDate.dayOfMonth + 1).coerceAtLeast(1)
@@ -99,10 +99,6 @@ fun ModernHomeScreen(
     val dailyProgressTarget = if (dailyAllowance > 0L) {
         (state.selectedDaySpentMinor.toFloat() / dailyAllowance.toFloat()).coerceIn(0f, 1f)
     } else if (state.selectedDaySpentMinor > 0L) 1f else 0f
-    val monthlyProgressTarget = if (budget > 0L) {
-        (spent.toFloat() / budget.toFloat()).coerceIn(0f, 1f)
-    } else 0f
-    val monthlyProgress by animateFloatAsState(monthlyProgressTarget, tween(320), label = "monthlyProgress")
     val dailyProgress by animateFloatAsState(dailyProgressTarget, tween(320), label = "dailyProgress")
 
     val foreground = MaterialTheme.colorScheme.onBackground
@@ -157,7 +153,7 @@ fun ModernHomeScreen(
                         horizontalAlignment = Alignment.Start,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Spent this month", color = if (isDark) darkTextPrimary else HeroWhite, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text("Remaining balance", color = if (isDark) darkTextPrimary else HeroWhite, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                             IconButton(
                                 onClick = { balanceVisible = !balanceVisible },
                                 modifier = Modifier.size(36.dp),
@@ -171,7 +167,7 @@ fun ModernHomeScreen(
                             }
                         }
                         Text(
-                            if (balanceVisible) spent.formatAsCurrency() else hiddenAmount,
+                            if (balanceVisible) purse.formatAsCurrency() else hiddenAmount,
                             color = if (isDark) darkTextPrimary else HeroWhite,
                             fontSize = 40.sp,
                             lineHeight = 46.sp,
@@ -181,24 +177,13 @@ fun ModernHomeScreen(
                             softWrap = false,
                         )
                         Text(
-                            if (balanceVisible) "of ${budget.formatAsCurrency()}" else "of ••••••",
+                            "Balance ${if (balanceVisible) balance.formatAsCurrency() else "••••••"}",
                             color = if (isDark) darkTextSecondary else HeroSecondary,
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            maxLines = 1,
                         )
-                        Spacer(Modifier.height(12.dp))
-                        Box(
-                            Modifier.fillMaxWidth().height(11.dp).clip(CircleShape)
-                                .background(if (isDark) darkTrack else Color.White.copy(alpha = if (isLight) .28f else .20f)),
-                        ) {
-                            Box(
-                                Modifier.fillMaxWidth(monthlyProgress).fillMaxHeight().clip(CircleShape)
-                                    .background(Brush.horizontalGradient(if (isDark) listOf(darkAccentSoft, darkAccent) else listOf(Color(0xFFFFD8BE), Color(0xFFFFF1E6)))),
-                            )
-                        }
                         Text(
-                            "${(monthlyProgressTarget * 100).toInt()}% used  ·  $daysLeft days left",
+                            "${if (balanceVisible) spent.formatAsCurrency() else "••••"} spent · $daysLeft days left",
                             color = if (isDark) darkTextSecondary else HeroSecondary,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(top = 8.dp),
@@ -214,7 +199,7 @@ fun ModernHomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Metric(
-                    "Budget", budget.formatAsCurrency(), Icons.Default.AccountBalanceWallet,
+                    "Balance", balance.formatAsCurrency(), Icons.Default.AccountBalanceWallet,
                     Color(0xFF00C853), Modifier.weight(1f), balanceVisible, onClick = { showBudgetManager = true },
                 )
                 MetricDivider()
