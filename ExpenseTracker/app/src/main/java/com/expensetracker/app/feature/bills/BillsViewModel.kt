@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.expensetracker.app.data.entity.BillPaymentEntity
 import com.expensetracker.app.data.entity.RecurringBillEntity
 import com.expensetracker.app.data.local.dao.BillDao
+import com.expensetracker.app.data.model.ExpenseCategory
+import com.expensetracker.app.data.repository.AddExpenseResult
+import com.expensetracker.app.data.repository.ExpenseRepository
 import com.expensetracker.app.data.repository.ProfileRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.YearMonth
 
 data class BillRow(val bill: RecurringBillEntity, val paid: Boolean)
@@ -26,7 +30,8 @@ data class BillsState(val month: YearMonth = YearMonth.now(), val rows: List<Bil
 @OptIn(ExperimentalCoroutinesApi::class)
 class BillsViewModel(
     private val billDao: BillDao,
-    private val profiles: ProfileRepository
+    private val profiles: ProfileRepository,
+    private val expenses: ExpenseRepository,
 ) : ViewModel() {
     private val month = MutableStateFlow(YearMonth.now())
     val state = profiles.observeActiveProfileId().filterNotNull().flatMapLatest { profileId ->
@@ -61,14 +66,42 @@ class BillsViewModel(
     fun setPaid(billId: Long, paid: Boolean) {
         viewModelScope.launch {
             val profileId = profilesId() ?: return@launch
-            val currentMonth = month.value.toString()
-            if (paid) billDao.markPaid(BillPaymentEntity(billId, currentMonth, System.currentTimeMillis()))
-            else billDao.markUnpaid(billId, currentMonth)
+            val paymentMonth = month.value.toString()
+            val existingPayment = billDao.getPayment(billId, paymentMonth)
+
+            if (paid) {
+                // A manually settled bill must also exist in Transactions so every
+                // balance/allowance calculation uses the same source of truth.
+                if (existingPayment != null) return@launch
+                val bill = billDao.getBill(billId) ?: return@launch
+                val category = runCatching { ExpenseCategory.valueOf(bill.category.trim().uppercase()) }
+                    .getOrDefault(ExpenseCategory.BILLS)
+                when (val result = expenses.addExpense(
+                    profileId = profileId,
+                    amountMinor = bill.amountMinor,
+                    category = category,
+                    note = "Bill payment: ${bill.name}",
+                    date = LocalDate.now(),
+                    isIncome = false,
+                )) {
+                    is AddExpenseResult.Success -> {
+                        val expenseId = result.expenseId
+                        billDao.markPaid(BillPaymentEntity(billId, paymentMonth, System.currentTimeMillis(), expenseId))
+                    }
+                    is AddExpenseResult.Error -> Unit
+                }
+            } else {
+                // Remove only the transaction generated/linked for this bill payment.
+                // Unrelated expenses are never deleted when a bill is marked unpaid.
+                existingPayment?.matchedExpenseId?.let { expenseId ->
+                    expenses.getExpenseById(expenseId, profileId)?.let { expenses.deleteExpense(it) }
+                }
+                billDao.markUnpaid(billId, paymentMonth)
+            }
         }
     }
 
     fun delete(billId: Long) { viewModelScope.launch { billDao.deactivate(billId) } }
 
     private suspend fun profilesId(): Long? = profiles.observeActiveProfileId().first()
-
 }
