@@ -20,7 +20,7 @@ data class DashboardUiState(
     val selectedDaySpentMinor: Long = 0L,
     val spentThroughSelectedDateMinor: Long = 0L,
     val purseSpentMinor: Long = 0L,
-    /** Actual remaining variable-spending balance after bill reservations and settlements. */
+    /** Remaining money after all recorded expenses; bills are not deducted twice. */
     val purseMinor: Long = 0L,
     val reservedBillsMinor: Long = 0L,
     val billPaidMinor: Long = 0L,
@@ -31,11 +31,14 @@ data class DashboardUiState(
     val daysWithTransactions: Set<LocalDate> = emptySet(),
     val isLoading: Boolean = true,
 ) {
-    val effectiveBudgetMinor: Long?
+    val effectiveBalanceMinor: Long?
         get() = overallLimitMinor?.plus(totalIncomeMinor)?.plus(carryForwardMinor)
 
+    @Deprecated("Use effectiveBalanceMinor")
+    val effectiveBudgetMinor: Long? get() = effectiveBalanceMinor
+
     val overallProgress: Float
-        get() = effectiveBudgetMinor?.takeIf { it > 0L }?.let {
+        get() = effectiveBalanceMinor?.takeIf { it > 0L }?.let {
             (totalSpentMinor.toDouble() / it.toDouble()).toFloat()
         } ?: 0f
 
