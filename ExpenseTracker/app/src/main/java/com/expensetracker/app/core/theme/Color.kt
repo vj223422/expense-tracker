@@ -3,15 +3,15 @@ package com.expensetracker.app.core.theme
 import androidx.compose.ui.graphics.Color
 
 // Light palette — intentionally unchanged.
-val primaryLight = Color(0xFFFF5A36)
+val primaryLight = Color(0xFFF28A24)
 val onPrimaryLight = Color.White
-val primaryContainerLight = Color(0xFFFFE1D8)
-val onPrimaryContainerLight = Color(0xFF3A0B00)
-val secondaryLight = Color(0xFF6C5A55)
+val primaryContainerLight = Color(0xFFFFEBD6)
+val onPrimaryContainerLight = Color(0xFF4A2B12)
+val secondaryLight = Color(0xFF806B5B)
 val onSecondaryLight = Color.White
-val secondaryContainerLight = Color(0xFFF4DED7)
-val onSecondaryContainerLight = Color(0xFF251714)
-val tertiaryLight = Color(0xFF765A9A)
+val secondaryContainerLight = Color(0xFFF2E5D8)
+val onSecondaryContainerLight = Color(0xFF34271D)
+val tertiaryLight = Color(0xFF7B6A91)
 val onTertiaryLight = Color.White
 val tertiaryContainerLight = Color(0xFFF0DFFF)
 val onTertiaryContainerLight = Color(0xFF281342)
@@ -19,19 +19,19 @@ val errorLight = Color(0xFFBA1A1A)
 val onErrorLight = Color.White
 val errorContainerLight = Color(0xFFFFDAD6)
 val onErrorContainerLight = Color(0xFF410002)
-val backgroundLight = Color(0xFFFFF9F6)
-val onBackgroundLight = Color(0xFF201A18)
-val surfaceLight = Color(0xFFFFF9F6)
-val onSurfaceLight = Color(0xFF201A18)
-val surfaceVariantLight = Color(0xFFF2E4DF)
-val onSurfaceVariantLight = Color(0xFF514541)
-val outlineLight = Color(0xFF85736D)
-val outlineVariantLight = Color(0xFFD8C7C0)
+val backgroundLight = Color(0xFFFFF9F3)
+val onBackgroundLight = Color(0xFF292521)
+val surfaceLight = Color(0xFFFFFFFF)
+val onSurfaceLight = Color(0xFF292521)
+val surfaceVariantLight = Color(0xFFF5EADF)
+val onSurfaceVariantLight = Color(0xFF705F52)
+val outlineLight = Color(0xFF9C8877)
+val outlineVariantLight = Color(0xFFE9D9C8)
 val surfaceContainerLowestLight = Color.White
-val surfaceContainerLowLight = Color(0xFFFFF1EB)
-val surfaceContainerLight = Color(0xFFF8EAE4)
-val surfaceContainerHighLight = Color(0xFFF2E3DD)
-val surfaceContainerHighestLight = Color(0xFFECE0DA)
+val surfaceContainerLowLight = Color(0xFFFFF6EE)
+val surfaceContainerLight = Color(0xFFFAF0E7)
+val surfaceContainerHighLight = Color(0xFFF5EADF)
+val surfaceContainerHighestLight = Color(0xFFEFE3D7)
 
 // Warm Charcoal dark palette. Keep these semantic tokens centralized.
 val darkBackground = Color(0xFF17191D)
@@ -82,8 +82,8 @@ val surfaceContainerDark = darkSurfaceElevated
 val surfaceContainerHighDark = darkSurfacePressed
 val surfaceContainerHighestDark = darkSurfacePressed
 
-val safeLight = Color(0xFF16845C)
-val warningLight = Color(0xFF9A6100)
+val safeLight = Color(0xFF25845B)
+val warningLight = Color(0xFF986018)
 val dangerLight = Color(0xFFD43B42)
 val safeDark = darkSuccess
 val warningDark = darkWarning
