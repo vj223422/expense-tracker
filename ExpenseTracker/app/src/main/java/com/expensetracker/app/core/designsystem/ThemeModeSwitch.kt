@@ -89,7 +89,7 @@ private fun ThemeSegment(
 ) {
     val isDarkTheme = androidx.compose.material3.MaterialTheme.colorScheme.background == com.expensetracker.app.core.theme.backgroundDark
     val animatedColor by animateColorAsState(
-        targetValue = if (selected) if (isDarkTheme) darkAccent else Color(0xFFFF6508) else if (isDarkTheme) darkSurfaceElevated else Color.Transparent,
+        targetValue = if (selected) if (isDarkTheme) darkAccent else Color(0xFFF28A24) else if (isDarkTheme) darkSurfaceElevated else Color.Transparent,
         animationSpec = tween(durationMillis = 200),
         label = "themeSegment",
     )
