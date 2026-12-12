@@ -62,9 +62,9 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
     var dueDay by remember { mutableStateOf("1") }
     var showMonthPicker by remember { mutableStateOf(false) }
     var displayedYear by remember(state.month) { mutableStateOf(state.month.year) }
-    val edgeBrush = Brush.linearGradient(listOf(Color(0xFFFFC078).copy(alpha = .72f), Color(0xFF59616B), Color(0xFF3A414A), Color(0xFFD99555).copy(alpha = .58f)))
+    val edgeBrush = if (isDark) Brush.linearGradient(listOf(Color(0xFFFFC078).copy(alpha = .72f), Color(0xFF59616B), Color(0xFF3A414A), Color(0xFFD99555).copy(alpha = .58f))) else Brush.linearGradient(listOf(Color(0xFFFFD7A8), Color(0xFFFFFFFF), Color(0xFFE9D9C8), Color(0xFFF2B66F)))
 
-    Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else Color(0xFFF6F8FC)).padding(20.dp)) {
+    Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else MaterialTheme.colorScheme.background).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Monthly bills", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -91,15 +91,15 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
         }
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = if (isDark) Color(0xFF22262C) else Color(0xFF0E2147),
+            color = if (isDark) Color(0xFF22262C) else Color(0xFFFFF0E1),
             border = if (isDark) BorderStroke(1.dp, edgeBrush) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             shadowElevation = if (isDark) 8.dp else 1.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(20.dp)) {
-                Text("TOTAL RESERVED FOR BILLS", color = Color.White.copy(alpha = .7f))
-                Text(state.totalMinor.formatAsCurrency(), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                Text("${state.rows.count { it.paid }} of ${state.rows.size} paid · ${state.paidMinor.formatAsCurrency()} paid", color = Color.White.copy(alpha = .75f))
+                Text("TOTAL RESERVED FOR BILLS", color = if (isDark) Color.White.copy(alpha = .7f) else Color(0xFF80634A))
+                Text(state.totalMinor.formatAsCurrency(), color = if (isDark) Color.White else Color(0xFF38291D), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                Text("${state.rows.count { it.paid }} of ${state.rows.size} paid · ${state.paidMinor.formatAsCurrency()} paid", color = if (isDark) Color.White.copy(alpha = .75f) else Color(0xFF80634A))
             }
         }
         if (state.rows.isEmpty()) {
@@ -111,7 +111,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
                         shape = RoundedCornerShape(18.dp),
                         color = if (isDark) Color(0xFF22262C) else Color.White,
                         border = if (isDark) BorderStroke(1.dp, edgeBrush) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        shadowElevation = if (isDark) 5.dp else 0.dp,
+                        shadowElevation = if (isDark) 5.dp else 2.dp,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
