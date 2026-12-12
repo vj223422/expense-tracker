@@ -556,6 +556,7 @@ private fun RecurringBillsSheet(
     }
 }
 
+// Recognizable service marks for common subscriptions; unknown bills fall back to category initials.
 @Composable
 private fun BillBrandMark(name: String, category: String, isDark: Boolean) {
     val normalized = name.lowercase(Locale.ROOT)
