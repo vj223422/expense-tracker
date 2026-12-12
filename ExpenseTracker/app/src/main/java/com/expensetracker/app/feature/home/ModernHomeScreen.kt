@@ -104,11 +104,13 @@ fun ModernHomeScreen(
 
     val foreground = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val accent = if (isDark) darkAccent else Color(0xFFFF6508)
-    val positive = if (isDark) darkSuccess else Color(0xFF00C853)
+    val accent = if (isDark) darkAccent else Color(0xFFF28A24)
+    val positive = if (isDark) darkSuccess else Color(0xFF25845B)
     val negative = if (isDark) darkError else Color(0xFFFF5252)
     val isLight = !isDark
     val hiddenAmount = "₹ ••••••"
+    val heroPrimary = if (isDark) darkTextPrimary else Color(0xFF30271F)
+    val heroSecondaryText = if (isDark) darkTextSecondary else Color(0xFF725F50)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -131,10 +133,10 @@ fun ModernHomeScreen(
                             Modifier.weight(1f).padding(start = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            Text("Good morning", color = if (isDark) darkTextSecondary else Color(0xD9FFFFFF), fontSize = 14.sp)
+                            Text("Good morning", color = heroSecondaryText, fontSize = 14.sp)
                             Text(
                                 "Your finances",
-                                color = if (isDark) darkTextPrimary else HeroWhite,
+                                color = heroPrimary,
                                 fontSize = 23.sp,
                                 lineHeight = 27.sp,
                                 fontWeight = FontWeight.Bold,
@@ -154,7 +156,7 @@ fun ModernHomeScreen(
                         horizontalAlignment = Alignment.Start,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Remaining balance", color = if (isDark) darkTextPrimary else HeroWhite, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text("Remaining balance", color = heroPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                             IconButton(
                                 onClick = { balanceVisible = !balanceVisible },
                                 modifier = Modifier.size(36.dp),
@@ -162,14 +164,14 @@ fun ModernHomeScreen(
                                 Icon(
                                     if (balanceVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
                                     contentDescription = if (balanceVisible) "Hide amounts" else "Show amounts",
-                                    tint = if (isDark) darkTextPrimary else HeroWhite,
+                                    tint = heroPrimary,
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
                         }
                         Text(
                             if (balanceVisible) purse.formatAsCurrency() else hiddenAmount,
-                            color = if (isDark) darkTextPrimary else HeroWhite,
+                            color = heroPrimary,
                             fontSize = 40.sp,
                             lineHeight = 46.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -179,7 +181,7 @@ fun ModernHomeScreen(
                         )
                         Text(
                             "Balance ${if (balanceVisible) balance.formatAsCurrency() else "••••••"}",
-                            color = if (isDark) darkTextSecondary else HeroSecondary,
+                            color = heroSecondaryText,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                         )
@@ -211,12 +213,12 @@ fun ModernHomeScreen(
                 MetricDivider()
                 Metric(
                     "Spent", spent.formatAsCurrency(), Icons.Default.TrendingUp,
-                    Color(0xFFF43F5E), Modifier.weight(1f), balanceVisible,
+                    Color(0xFFCF6B63), Modifier.weight(1f), balanceVisible,
                 )
                 MetricDivider()
                 Metric(
                     "Left", purse.formatAsCurrency(), Icons.Default.ReceiptLong,
-                    Color(0xFF60A5FA), Modifier.weight(1f), balanceVisible, PositiveGreen,
+                    Color(0xFF6B91B8), Modifier.weight(1f), balanceVisible, PositiveGreen,
                 )
             }
         }
@@ -265,12 +267,12 @@ fun ModernHomeScreen(
                         }
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(if (isDark) darkTrack else Color(0xFF22242D))) {
+                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(if (isDark) darkTrack else Color(0xFFE9D9C8))) {
                     Box(
                         Modifier.fillMaxWidth(dailyProgress).fillMaxHeight().clip(CircleShape)
                             .background(
                                 if (dailyDifference < 0L) Brush.horizontalGradient(listOf(negative, negative))
-                                else Brush.horizontalGradient(listOf(if (isDark) darkAccentSoft else Color(0xFFFF9A77), if (isDark) darkAccent else Color(0xFFFF536D))),
+                                else Brush.horizontalGradient(listOf(if (isDark) darkAccentSoft else Color(0xFFF6B36F), if (isDark) darkAccent else Color(0xFFF28A24))),
                             ),
                     )
                 }
@@ -406,7 +408,7 @@ private fun BillCarouselCard(
 ) {
     val isInternet = name.contains("internet", true) || name.contains("wifi", true) || category.contains("internet", true)
     val icon = if (isInternet) Icons.Default.Wifi else if (category.contains("home", true) || name.contains("rent", true)) Icons.Default.Home else Icons.Default.ReceiptLong
-    val iconTint = if (isInternet) Color(0xFFC084FC) else if (isDark) darkAccent else Color(0xFFFF9A62)
+    val iconTint = if (isInternet) Color(0xFF9B78C7) else if (isDark) darkAccent else Color(0xFFB96E2D)
     val iconBackground = if (isDark) {
         if (isInternet) Color(0xFF2B1B4D) else if (isDark) darkAccentContainer else Color(0xFF332019)
     } else {
@@ -464,7 +466,7 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        drawRect(if (isLight) Color(0xFF2D1014) else Color(0xFF17191D))
+        drawRect(if (isLight) Color(0xFFFFF9F3) else Color(0xFF17191D))
         val rim = Path().apply {
             moveTo(0f, h * .88f)
             cubicTo(w * .18f, h * .91f, w * .34f, h * .94f, w * .50f, h * .94f)
@@ -477,12 +479,12 @@ private fun FinanceWaveBackground(isLight: Boolean, modifier: Modifier = Modifie
             close()
         }
         val gradient = if (isLight) {
-            listOf(Color(0xFF54100E), Color(0xFF9E1B0D), Color(0xFFE83A08), Color(0xFFFF6A16))
+            listOf(Color(0xFFFFF9F3), Color(0xFFFFF1E4), Color(0xFFF8DFC8), Color(0xFFF2D2B4))
         } else {
             listOf(Color(0xFF17191D), Color(0xFF22262C), Color(0xFF493629), Color(0xFFB9783F))
         }
         drawPath(fill, Brush.verticalGradient(gradient, startY = 0f, endY = h))
-        val edge = Brush.horizontalGradient(if (isLight) listOf(Color(0xFFFFA64D), Color(0xFFFF5A1F), Color(0xFFFFB15C)) else listOf(Color(0xFFD99555), Color(0xFFB9783F), Color(0xFFD99555)))
+        val edge = Brush.horizontalGradient(if (isLight) listOf(Color(0xFFFFD7A8), Color(0xFFF28A24), Color(0xFFE9B77D)) else listOf(Color(0xFFD99555), Color(0xFFB9783F), Color(0xFFD99555)))
         drawPath(rim, edge, style = Stroke(width = 14f), alpha = .10f)
         drawPath(rim, edge, style = Stroke(width = 5f), alpha = .22f)
         drawPath(rim, edge, style = Stroke(width = 2f), alpha = .95f)
