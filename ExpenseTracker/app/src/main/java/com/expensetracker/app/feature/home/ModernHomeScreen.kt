@@ -187,7 +187,7 @@ fun ModernHomeScreen(
                         )
                         Text(
                             "${if (balanceVisible) spent.formatAsCurrency() else "••••"} spent · $daysLeft days left",
-                            color = if (isDark) darkTextSecondary else HeroSecondary,
+                            color = heroSecondaryText,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(top = 8.dp),
                         )
