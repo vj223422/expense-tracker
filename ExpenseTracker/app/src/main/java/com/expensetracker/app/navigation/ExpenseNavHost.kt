@@ -77,7 +77,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                                     FloatingActionButton(
                                         onClick = { nav.navigate(Destination.AddExpense.routeForAdd()) },
                                         shape = CircleShape,
-                                        containerColor = if (dark) darkAccent else Color(0xFFFF6508),
+                                        containerColor = if (dark) darkAccent else Color(0xFFF28A24),
                                         contentColor = if (dark) darkOnAccent else Color.White,
                                         modifier = Modifier.size(48.dp),
                                         elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp, pressedElevation = 10.dp),
