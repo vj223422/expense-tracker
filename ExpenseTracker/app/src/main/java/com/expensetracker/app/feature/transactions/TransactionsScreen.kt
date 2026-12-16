@@ -473,6 +473,7 @@ private fun MonthSelector(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TransactionCard(
     expense: Expense,
