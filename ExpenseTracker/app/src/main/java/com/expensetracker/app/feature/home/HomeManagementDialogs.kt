@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.expensetracker.app.core.theme.darkAccent
 import com.expensetracker.app.core.theme.darkBackground
 import com.expensetracker.app.core.theme.darkError
+import com.expensetracker.app.core.theme.darkOutline
 import com.expensetracker.app.core.theme.darkSuccess
 import com.expensetracker.app.core.theme.darkSurface
 import com.expensetracker.app.core.theme.darkSurfaceElevated
