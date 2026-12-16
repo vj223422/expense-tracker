@@ -1,6 +1,8 @@
 package com.expensetracker.app.feature.transactions
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -23,9 +25,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.AlertDialog
@@ -37,11 +45,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -71,6 +82,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @Composable
 fun TransactionsScreen(
@@ -79,6 +91,9 @@ fun TransactionsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var type by remember { mutableStateOf("All") }
+    val selectedIds = remember { mutableStateListOf<Long>() }
+    var pendingDelete by remember { mutableStateOf<List<Expense>>(emptyList()) }
+    val scope = rememberCoroutineScope()
 
     val isDark = MaterialTheme.colorScheme.background == backgroundDark
     val colors = MaterialTheme.colorScheme
@@ -107,6 +122,31 @@ fun TransactionsScreen(
         if (visibleRows.isEmpty()) null else group.copy(expenses = visibleRows)
     }
 
+    if (pendingDelete.isNotEmpty()) {
+        val count = pendingDelete.size
+        AlertDialog(
+            onDismissRequest = { pendingDelete = emptyList() },
+            containerColor = card,
+            titleContentColor = foreground,
+            textContentColor = secondary,
+            title = { Text(if (count == 1) "Delete transaction?" else "Delete $count transactions?") },
+            text = { Text(if (count == 1) "This transaction will be permanently removed from your records." else "These $count transactions will be permanently removed from your records.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val toDelete = pendingDelete.toList()
+                    pendingDelete = emptyList()
+                    scope.launch {
+                        toDelete.forEach { viewModel.onDeleteExpense(it) }
+                        selectedIds.removeAll(toDelete.map { it.id }.toSet())
+                    }
+                }) { Text("Delete", color = negative) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = emptyList() }) { Text("Cancel", color = secondary) }
+            },
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -124,13 +164,24 @@ fun TransactionsScreen(
         ) {
             item(key = "transactions-header") {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Transactions",
+                        text = if (selectedIds.isEmpty()) "Transactions" else "${selectedIds.size} selected",
                         color = foreground,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
+                        modifier = Modifier.weight(1f),
                     )
+                    if (selectedIds.isNotEmpty()) {
+                        IconButton(onClick = { pendingDelete = groups.flatMap { it.expenses }.filter { it.id in selectedIds } }) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "Delete selected", tint = negative)
+                        }
+                        IconButton(onClick = { selectedIds.clear() }) {
+                            Icon(Icons.Default.Close, contentDescription = "Cancel selection", tint = secondary)
+                        }
+                    }
+                    }
 
                     MonthSelector(
                         month = state.selectedMonth,
@@ -262,21 +313,45 @@ fun TransactionsScreen(
                         items = group.expenses,
                         key = { expense -> expense.id },
                     ) { expense ->
+                        val selected = expense.id in selectedIds
+                        SwipeToDismissTransaction(expense = expense, onDeleteRequest = { pendingDelete = listOf(it) }) {
                         TransactionCard(
                             expense = expense,
+                            selected = selected,
+                            onLongClick = { if (selected) selectedIds.remove(expense.id) else selectedIds.add(expense.id) },
                             isDark = isDark,
                             surface = card,
                             outline = outline,
                             foreground = foreground,
                             secondary = secondary,
                             positive = positive,
-                            onClick = { onEditExpenseClick(expense.id) },
+                            onClick = { if (selectedIds.isNotEmpty()) { if (selected) selectedIds.remove(expense.id) else selectedIds.add(expense.id) } else onEditExpenseClick(expense.id) },
                         )
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeToDismissTransaction(expense: Expense, onDeleteRequest: (Expense) -> Unit, content: @Composable () -> Unit) {
+    val dismissState = rememberSwipeToDismissBoxState(confirmValueChange = { value ->
+        if (value == SwipeToDismissBoxValue.EndToStart) { onDeleteRequest(expense); false } else false
+    })
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(bottom = 8.dp).clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer).padding(end = 22.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) { Icon(Icons.Default.DeleteOutline, contentDescription = "Delete transaction", tint = MaterialTheme.colorScheme.onErrorContainer) }
+        },
+    ) { content() }
 }
 
 @Composable
@@ -401,6 +476,8 @@ private fun MonthSelector(
 @Composable
 private fun TransactionCard(
     expense: Expense,
+    selected: Boolean = false,
+    onLongClick: () -> Unit = {},
     isDark: Boolean,
     surface: Color,
     outline: Color,
@@ -421,10 +498,10 @@ private fun TransactionCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
-            .clickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = RoundedCornerShape(18.dp),
-        color = surface,
-        border = BorderStroke(1.dp, outline.copy(alpha = if (isDark) 0.9f else 0.75f)),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else outline.copy(alpha = if (isDark) 0.9f else 0.75f)),
         shadowElevation = if (isDark) 1.dp else 0.dp,
     ) {
         Row(
