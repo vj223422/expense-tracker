@@ -28,7 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.expensetracker.app.core.designsystem.ThemeModeSwitch
 import com.expensetracker.app.core.util.formatAsCurrency
+import com.expensetracker.app.data.prefs.ThemeMode
 import com.expensetracker.app.data.model.Expense
 import com.expensetracker.app.feature.bills.BillRow
 import com.expensetracker.app.feature.bills.BillsState
@@ -55,6 +57,8 @@ fun CalendarFirstHomeContent(
     onNextMonth: () -> Unit,
     onAddExpense: () -> Unit,
     onOpenBills: () -> Unit,
+    onOpenBudget: () -> Unit,
+    onThemeSelected: (ThemeMode) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf("Expenses") }
     val selectedDate = state.selectedDate
@@ -81,12 +85,8 @@ fun CalendarFirstHomeContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Expense Tracker", modifier = Modifier.weight(1f), color = primaryText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "Monthly view",
-                color = secondaryText,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-            )
+            TextButton(onClick = onOpenBudget) { Text("Budget", color = primaryText, fontSize = 12.sp) }
+            ThemeModeSwitch(isDark = isDark, onThemeSelected = onThemeSelected, modifier = Modifier)
         }
 
         CalendarMonthCard(

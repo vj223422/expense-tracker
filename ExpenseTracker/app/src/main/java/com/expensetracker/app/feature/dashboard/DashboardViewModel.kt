@@ -160,7 +160,7 @@ class DashboardViewModel(
                         .sortedByDescending { it.createdAtEpochMillis },
                     allTimeSpentMinor = allExpenses.filterNot { it.isIncome }.sumOf { it.amountMinor },
                     allTimeIncomeMinor = allExpenses.filter { it.isIncome }.sumOf { it.amountMinor },
-                    daysWithTransactions = calendarExpenses.map { it.date }.toSet(),
+                    daysWithTransactions = calendarExpenses.filter { !it.isIncome && it.id !in matchedBillIds }.map { it.date }.toSet(),
                     isLoading = false,
                 )
             }

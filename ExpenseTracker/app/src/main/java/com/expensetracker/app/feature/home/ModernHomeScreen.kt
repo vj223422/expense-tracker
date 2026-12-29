@@ -38,6 +38,8 @@ fun ModernHomeScreen(
         onNextMonth = viewModel::onNextMonth,
         onAddExpense = onAddSpending,
         onOpenBills = onBillsClick,
+        onOpenBudget = { showBudgetManager = true },
+        onThemeSelected = onThemeSelected,
     )
 
     HomeManagementDialogs(
