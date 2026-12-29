@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
@@ -60,6 +61,7 @@ fun CalendarFirstHomeContent(
     onThemeSelected: (ThemeMode) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf("Expenses") }
+    var showNavigationMenu by remember { mutableStateOf(false) }
     val selectedDate = state.selectedDate
     val selectedExpenses = remember(state.selectedDayExpenses, selectedDate) {
         state.selectedDayExpenses.filter { !it.isIncome && !it.note.startsWith("Bill payment:", ignoreCase = true) }.sortedByDescending { it.createdAtEpochMillis }
@@ -86,10 +88,31 @@ fun CalendarFirstHomeContent(
             .padding(bottom = 28.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Expense Tracker", modifier = Modifier.weight(1f), color = primaryText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Box {
+                IconButton(onClick = { showNavigationMenu = true }) {
+                    Icon(Icons.Default.Menu, contentDescription = "Open navigation menu", tint = primaryText)
+                }
+                DropdownMenu(
+                    expanded = showNavigationMenu,
+                    onDismissRequest = { showNavigationMenu = false },
+                    modifier = Modifier.background(cardBackground),
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Bills", color = primaryText) },
+                        leadingIcon = {
+                            Icon(Icons.Default.ReceiptLong, contentDescription = null, tint = BillPurple)
+                        },
+                        onClick = {
+                            showNavigationMenu = false
+                            onOpenBills()
+                        },
+                    )
+                }
+            }
+            Text("Expense Tracker", modifier = Modifier.weight(1f), color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             TextButton(onClick = onOpenBudget) { Text("Budget", color = primaryText, fontSize = 12.sp) }
             ThemeModeSwitch(isDark = isDark, onThemeSelected = onThemeSelected, modifier = Modifier)
         }
