@@ -63,10 +63,16 @@ fun CalendarFirstHomeContent(
     var selectedTab by rememberSaveable { mutableStateOf("Expenses") }
     val selectedDate = state.selectedDate
     val selectedExpenses = remember(state.selectedDayExpenses, selectedDate) {
-        state.selectedDayExpenses.filterNot { it.isIncome }.sortedByDescending { it.createdAtEpochMillis }
+        state.selectedDayExpenses.filter { !it.isIncome && !it.note.startsWith("Bill payment:", ignoreCase = true) }.sortedByDescending { it.createdAtEpochMillis }
     }
     val billsForDate = remember(bills.rows, state.yearMonth, selectedDate) {
-        bills.rows.filter { minOf(it.bill.dueDay, state.yearMonth.lengthOfMonth()) == selectedDate.dayOfMonth }
+        bills.rows.filter { row ->
+            if (row.paid && row.paidAtEpochMillis != null) {
+                java.time.Instant.ofEpochMilli(row.paidAtEpochMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate() == selectedDate
+            } else {
+                minOf(row.bill.dueDay, state.yearMonth.lengthOfMonth()) == selectedDate.dayOfMonth
+            }
+        }
     }
     val expenseTotal = selectedExpenses.sumOf { it.amountMinor }
     val billTotal = billsForDate.sumOf { it.bill.amountMinor }
@@ -205,7 +211,10 @@ private fun CalendarMonthCard(
     val monthLabel = month.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault()))
     val firstOffset = month.atDay(1).dayOfWeek.value % 7
     val cells: List<LocalDate?> = List(firstOffset) { null } + (1..month.lengthOfMonth()).map(month::atDay)
-    val paidDays = bills.filter { it.paid }.map { minOf(it.bill.dueDay, month.lengthOfMonth()) }.toSet()
+    val paidDays = bills.filter { it.paid }.mapNotNull { row ->
+        row.paidAtEpochMillis?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }
+            ?.takeIf { it.year == month.year && it.monthValue == month.monthValue }?.dayOfMonth
+    }.toSet()
     val dueDays = bills.filterNot { it.paid }.map { minOf(it.bill.dueDay, month.lengthOfMonth()) }.toSet()
 
     Column(
