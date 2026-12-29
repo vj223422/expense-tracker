@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
-data class BillRow(val bill: RecurringBillEntity, val paid: Boolean)
+data class BillRow(val bill: RecurringBillEntity, val paid: Boolean, val paidAtEpochMillis: Long? = null)
 data class BillsState(val month: YearMonth = YearMonth.now(), val rows: List<BillRow> = emptyList()) {
     val totalMinor: Long get() = rows.sumOf { it.bill.amountMinor }
     val paidMinor: Long get() = rows.filter { it.paid }.sumOf { it.bill.amountMinor }
@@ -39,7 +39,10 @@ class BillsViewModel(
             .flatMapLatest { (selected, bills) ->
                 billDao.observePayments(profileId, selected.toString()).let { payments ->
                     payments.combine(kotlinx.coroutines.flow.flowOf(bills)) { paid, current ->
-                        BillsState(selected, current.map { BillRow(it, paid.any { p -> p.billId == it.id }) })
+                        BillsState(selected, current.map { bill ->
+                            val payment = paid.firstOrNull { it.billId == bill.id }
+                            BillRow(bill, payment != null, payment?.paidAtEpochMillis)
+                        })
                     }
                 }
             }
