@@ -38,7 +38,6 @@ import com.expensetracker.app.feature.dashboard.DashboardUiState
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 import java.util.Locale
 
 private val CalendarNavy = Color(0xFF101A4B)
@@ -105,62 +104,37 @@ fun CalendarFirstHomeContent(
             onNextMonth = onNextMonth,
         )
 
-        // The section switcher intentionally sits directly below the borderless navy calendar.
+        // The totals pill is also the Expenses/Bills selector; there is no second tab bar.
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 16.dp)
-                .clip(RoundedCornerShape(24.dp)).background(cardBackground).padding(4.dp),
+                .clip(RoundedCornerShape(28.dp))
+                .background(cardBackground)
+                .padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf("Expenses", "Bills").forEach { tab ->
-                val selected = selectedTab == tab
-                Row(
-                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
-                        .background(if (selected) CalendarNavy else Color.Transparent)
-                        .clickable { selectedTab = tab }
-                        .padding(vertical = 13.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = if (tab == "Expenses") Icons.Default.ShoppingCart else Icons.Default.ReceiptLong,
-                        contentDescription = null,
-                        tint = if (selected) Color.White else primaryText,
-                        modifier = Modifier.size(19.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(tab, color = if (selected) Color.White else primaryText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                }
-            }
-        }
-
-        Text(
-            selectedDate.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.getDefault())),
-            modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 12.dp),
-            color = primaryText,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            DailySummaryCard(
+            DailyTotalSelector(
                 title = "Expenses",
-                subtitle = "${selectedExpenses.size} transactions",
                 amount = expenseTotal.formatAsCurrency(),
                 tint = ExpenseOrange,
                 icon = Icons.Default.ShoppingCart,
+                selected = selectedTab == "Expenses",
+                textColor = primaryText,
                 modifier = Modifier.weight(1f),
-                dark = isDark,
+                onClick = { selectedTab = "Expenses" },
             )
-            DailySummaryCard(
+            Box(
+                Modifier.width(1.dp).height(38.dp)
+                    .background(if (isDark) Color(0xFF414653) else Color(0xFFDDE1EA))
+            )
+            DailyTotalSelector(
                 title = "Bills",
-                subtitle = "${billsForDate.count { it.paid }} paid · ${billsForDate.count { !it.paid }} due",
                 amount = billTotal.formatAsCurrency(),
                 tint = BillPurple,
                 icon = Icons.Default.ReceiptLong,
+                selected = selectedTab == "Bills",
+                textColor = primaryText,
                 modifier = Modifier.weight(1f),
-                dark = isDark,
+                onClick = { selectedTab = "Bills" },
             )
         }
 
@@ -194,6 +168,47 @@ fun CalendarFirstHomeContent(
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(if (selectedTab == "Expenses") "Add Expense" else "Manage Bills", fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun DailyTotalSelector(
+    title: String,
+    amount: String,
+    tint: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    textColor: Color,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(if (selected) CalendarNavy else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(27.dp))
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(
+                amount,
+                color = if (selected) Color.White else textColor,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Text(
+                title,
+                color = if (selected) Color.White.copy(alpha = 0.88f) else textColor,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }
@@ -305,31 +320,6 @@ private fun CalendarLegendDot(color: Color, label: String) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(5.dp))
         Text(label, color = Color.White, fontSize = 11.sp)
-    }
-}
-
-@Composable
-private fun DailySummaryCard(
-    title: String,
-    subtitle: String,
-    amount: String,
-    tint: Color,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier,
-    dark: Boolean,
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        color = if (dark) Color(0xFF22262C) else Color.White,
-        shadowElevation = 2.dp,
-    ) {
-        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-            Text(title, color = if (dark) Color.White else CalendarNavy, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text(amount, color = if (dark) Color.White else CalendarNavy, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-            Text(subtitle, color = if (dark) CalendarMuted else Color(0xFF737B91), fontSize = 10.sp, maxLines = 1, softWrap = false)
-        }
     }
 }
 
