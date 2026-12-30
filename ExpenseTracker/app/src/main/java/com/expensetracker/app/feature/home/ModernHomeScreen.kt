@@ -15,6 +15,7 @@ fun ModernHomeScreen(
     onBillsClick: () -> Unit,
     onMonthClick: () -> Unit,
     onOpenTransactions: () -> Unit,
+    onMenuClick: () -> Unit,
     isDark: Boolean,
     onThemeSelected: (ThemeMode) -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
@@ -41,6 +42,7 @@ fun ModernHomeScreen(
         onOpenBills = onBillsClick,
         onOpenBudget = { showBudgetManager = true },
         onOpenTransactions = onOpenTransactions,
+        onMenuClick = onMenuClick,
         onThemeSelected = onThemeSelected,
     )
 

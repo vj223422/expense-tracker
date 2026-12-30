@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -87,6 +88,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun TransactionsScreen(
     onEditExpenseClick: (Long) -> Unit,
+    onMenuClick: () -> Unit,
     viewModel: TransactionsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -165,6 +167,7 @@ fun TransactionsScreen(
             item(key = "transactions-header") {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onMenuClick) { Icon(Icons.Default.Menu, contentDescription = "Open navigation menu", tint = foreground) }
                     Text(
                         text = if (selectedIds.isEmpty()) "Transactions" else "${selectedIds.size} selected",
                         color = foreground,

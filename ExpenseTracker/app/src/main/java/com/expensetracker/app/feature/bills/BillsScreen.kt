@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -52,7 +53,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
+fun BillsScreen(onMenuClick: () -> Unit, viewModel: BillsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isDark = MaterialTheme.colorScheme.background == backgroundDark
     var showAdd by remember { mutableStateOf(false) }
@@ -66,6 +67,7 @@ fun BillsScreen(viewModel: BillsViewModel = koinViewModel()) {
 
     Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else MaterialTheme.colorScheme.background).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onMenuClick) { Icon(Icons.Default.Menu, contentDescription = "Open navigation menu") }
             Column(Modifier.weight(1f)) {
                 Text("Monthly bills", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Recurring commitments, tracked every month", color = if (isDark) darkTextSecondary else Color(0xFF667085))

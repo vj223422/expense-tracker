@@ -62,15 +62,11 @@ fun CalendarFirstHomeContent(
     onOpenBills: () -> Unit,
     onOpenBudget: () -> Unit,
     onOpenTransactions: () -> Unit,
+    onMenuClick: () -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf("Expenses") }
-    var showNavigationMenu by rememberSaveable { mutableStateOf(false) }
-    val drawerProgress by animateFloatAsState(
-        targetValue = if (showNavigationMenu) 1f else 0f,
-        animationSpec = tween(420),
-        label = "drawer-progress",
-    )
+    val drawerProgress = 0f
     val density = LocalDensity.current
     val selectedDate = state.selectedDate
     val selectedExpenses = remember(state.selectedDayExpenses, selectedDate) {
@@ -110,7 +106,7 @@ fun CalendarFirstHomeContent(
             }.verticalScroll(rememberScrollState()).padding(bottom = 28.dp),
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showNavigationMenu = true }) {
+                IconButton(onClick = onMenuClick) {
                     Icon(Icons.Default.Menu, "Open navigation menu", tint = primaryText)
                 }
                 Column(Modifier.weight(1f)) {
@@ -146,64 +142,7 @@ fun CalendarFirstHomeContent(
             }
         }
 
-        if (drawerProgress > 0.001f) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.22f * drawerProgress))
-                .clickable { showNavigationMenu = false })
-            Surface(
-                Modifier.fillMaxHeight().width(drawerWidth)
-                    .graphicsLayer { translationX = -drawerWidthPx * (1f - drawerProgress) },
-                color = if (isDark) Color(0xFF1B2027) else Color(0xFFF7F8FA),
-                shape = RoundedCornerShape(topEnd = 34.dp, bottomEnd = 34.dp),
-                shadowElevation = 16.dp,
-            ) {
-                Column(Modifier.fillMaxSize().navigationBarsPadding()
-                    .padding(horizontal = 22.dp, vertical = 18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(16.dp), color = if (isDark) Color(0xFF2A313A) else Color(0xFFE9EDF0)) {
-                            Icon(Icons.Default.ShoppingCart, null, tint = ExpenseOrange, modifier = Modifier.padding(13.dp).size(28.dp))
-                        }
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("Expense", color = primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                            Text("Expense & Bills Tracker", color = secondaryText, fontSize = 12.sp)
-                        }
-                        IconButton(onClick = { showNavigationMenu = false }) {
-                            Icon(Icons.Default.Close, "Close menu", tint = primaryText)
-                        }
-                    }
-                    Spacer(Modifier.height(24.dp))
-                    HorizontalDivider(color = if (isDark) Color(0xFF343B44) else Color(0xFFE1E5E9))
-                    Spacer(Modifier.height(22.dp))
-                    DrawerItem("Home", Icons.Default.Home, primaryText, secondaryText, true) { showNavigationMenu = false }
-                    DrawerItem("Budget", Icons.Default.CalendarMonth, primaryText, secondaryText) {
-                        showNavigationMenu = false; onOpenBudget()
-                    }
-                    DrawerItem("Expenses", Icons.Default.ShoppingCart, primaryText, secondaryText) {
-                        showNavigationMenu = false; onOpenTransactions()
-                    }
-                    DrawerItem("Bills", Icons.Default.ReceiptLong, primaryText, secondaryText) {
-                        showNavigationMenu = false; onOpenBills()
-                    }
-                    Spacer(Modifier.weight(1f))
-                    HorizontalDivider(color = if (isDark) Color(0xFF343B44) else Color(0xFFE1E5E9))
-                    Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.CalendarMonth, null, tint = secondaryText)
-                        Spacer(Modifier.width(12.dp))
-                        Text(state.yearMonth.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())),
-                            color = primaryText, fontWeight = FontWeight.Medium)
-                    }
-                    Button(
-                        onClick = { showNavigationMenu = false; onAddExpense() },
-                        modifier = Modifier.fillMaxWidth().height(54.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ExpenseOrange, contentColor = Color(0xFF17211D)),
-                    ) {
-                        Icon(Icons.Default.Add, null); Spacer(Modifier.width(10.dp))
-                        Text("Add Expense", fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-        }
+
     }
 }
 
