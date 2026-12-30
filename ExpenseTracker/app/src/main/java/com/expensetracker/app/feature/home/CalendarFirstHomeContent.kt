@@ -91,7 +91,7 @@ fun CalendarFirstHomeContent(
     val primaryText = if (isDark) Color(0xFFF3F4F7) else Color(0xFF252A31)
     val secondaryText = if (isDark) Color(0xFFB7BBC5) else Color(0xFF687087)
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(pageBackground)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(pageBackground).statusBarsPadding()) {
         val drawerWidth = maxWidth * 0.82f
         val drawerWidthPx = with(density) { drawerWidth.toPx() }
 
@@ -156,7 +156,7 @@ fun CalendarFirstHomeContent(
                 shape = RoundedCornerShape(topEnd = 34.dp, bottomEnd = 34.dp),
                 shadowElevation = 16.dp,
             ) {
-                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                Column(Modifier.fillMaxSize().navigationBarsPadding()
                     .padding(horizontal = 22.dp, vertical = 18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = RoundedCornerShape(16.dp), color = if (isDark) Color(0xFF2A313A) else Color(0xFFE9EDF0)) {
@@ -249,7 +249,7 @@ private fun DailyTotalSelector(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(27.dp))
+        Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF17211D) else tint, modifier = Modifier.size(27.dp))
         Spacer(Modifier.width(10.dp))
         Column {
             Text(
