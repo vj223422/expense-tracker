@@ -1,5 +1,7 @@
 package com.expensetracker.app.feature.home
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -9,22 +11,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,11 +44,10 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val CalendarNavy = Color(0xFF101A4B)
-private val ExpenseOrange = Color(0xFFFF9D19)
-private val BillPurple = Color(0xFFB56BFF)
-private val PaidGreen = Color(0xFF8BD929)
-private val CalendarMuted = Color(0xFFB9C0D9)
+private val CalendarNavy = Color(0xFF22262C)
+private val ExpenseOrange = Color(0xFF9DE8C4)
+private val BillPurple = ExpenseOrange
+private val PaidGreen = ExpenseOrange
 
 @Composable
 fun CalendarFirstHomeContent(
@@ -58,140 +60,171 @@ fun CalendarFirstHomeContent(
     onAddExpense: () -> Unit,
     onOpenBills: () -> Unit,
     onOpenBudget: () -> Unit,
+    onOpenTransactions: () -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf("Expenses") }
-    var showNavigationMenu by remember { mutableStateOf(false) }
+    var showNavigationMenu by rememberSaveable { mutableStateOf(false) }
+    val drawerProgress by animateFloatAsState(
+        targetValue = if (showNavigationMenu) 1f else 0f,
+        animationSpec = tween(420),
+        label = "drawer-progress",
+    )
+    val density = LocalDensity.current
     val selectedDate = state.selectedDate
     val selectedExpenses = remember(state.selectedDayExpenses, selectedDate) {
-        state.selectedDayExpenses.filter { !it.isIncome && !it.note.startsWith("Bill payment:", ignoreCase = true) }.sortedByDescending { it.createdAtEpochMillis }
+        state.selectedDayExpenses.filter { !it.isIncome && !it.note.startsWith("Bill payment:", ignoreCase = true) }
+            .sortedByDescending { it.createdAtEpochMillis }
     }
     val billsForDate = remember(bills.rows, state.yearMonth, selectedDate) {
         bills.rows.filter { row ->
             if (row.paid && row.paidAtEpochMillis != null) {
                 java.time.Instant.ofEpochMilli(row.paidAtEpochMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate() == selectedDate
-            } else {
-                minOf(row.bill.dueDay, state.yearMonth.lengthOfMonth()) == selectedDate.dayOfMonth
-            }
+            } else minOf(row.bill.dueDay, state.yearMonth.lengthOfMonth()) == selectedDate.dayOfMonth
         }
     }
     val expenseTotal = selectedExpenses.sumOf { it.amountMinor }
     val billTotal = billsForDate.sumOf { it.bill.amountMinor }
     val pageBackground = if (isDark) Color(0xFF17191D) else Color(0xFFF8F9FC)
     val cardBackground = if (isDark) Color(0xFF22262C) else Color.White
-    val primaryText = if (isDark) Color(0xFFF3F4F7) else CalendarNavy
+    val primaryText = if (isDark) Color(0xFFF3F4F7) else Color(0xFF252A31)
     val secondaryText = if (isDark) Color(0xFFB7BBC5) else Color(0xFF687087)
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(pageBackground)
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 28.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    BoxWithConstraints(Modifier.fillMaxSize().background(pageBackground)) {
+        val drawerWidth = maxWidth * 0.82f
+        val drawerWidthPx = with(density) { drawerWidth.toPx() }
+
+        // Keep the dashboard alive and visible while it shifts, scales and bends in 3D.
+        Column(
+            Modifier.fillMaxSize().graphicsLayer {
+                translationX = drawerWidthPx * drawerProgress
+                scaleX = 1f - 0.10f * drawerProgress
+                scaleY = 1f - 0.055f * drawerProgress
+                rotationY = -10f * drawerProgress
+                cameraDistance = 18f * density.density
+                transformOrigin = TransformOrigin(0f, 0.5f)
+                shape = RoundedCornerShape(30.dp)
+                clip = true
+                shadowElevation = 18.dp.toPx() * drawerProgress
+            }.verticalScroll(rememberScrollState()).padding(bottom = 28.dp),
         ) {
-            Box {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { showNavigationMenu = true }) {
-                    Icon(Icons.Default.Menu, contentDescription = "Open navigation menu", tint = primaryText)
+                    Icon(Icons.Default.Menu, "Open navigation menu", tint = primaryText)
                 }
-                DropdownMenu(
-                    expanded = showNavigationMenu,
-                    onDismissRequest = { showNavigationMenu = false },
-                    modifier = Modifier.background(cardBackground),
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Bills", color = primaryText) },
-                        leadingIcon = {
-                            Icon(Icons.Default.ReceiptLong, contentDescription = null, tint = BillPurple)
-                        },
-                        onClick = {
-                            showNavigationMenu = false
-                            onOpenBills()
-                        },
-                    )
+                Column(Modifier.weight(1f)) {
+                    Text("Expense", color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("Expense & Bills Tracker", color = secondaryText, fontSize = 11.sp)
                 }
+                ThemeModeSwitch(isDark = isDark, onThemeSelected = onThemeSelected)
             }
-            Text("Expense Tracker", modifier = Modifier.weight(1f), color = primaryText, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            TextButton(onClick = onOpenBudget) { Text("Budget", color = primaryText, fontSize = 12.sp) }
-            ThemeModeSwitch(isDark = isDark, onThemeSelected = onThemeSelected, modifier = Modifier)
-        }
-
-        CalendarMonthCard(
-            month = state.yearMonth,
-            selectedDate = selectedDate,
-            expenseDates = state.daysWithTransactions,
-            bills = bills.rows,
-            onSelectDate = onSelectDate,
-            onPreviousMonth = onPreviousMonth,
-            onNextMonth = onNextMonth,
-        )
-
-        // The totals pill is also the Expenses/Bills selector; there is no second tab bar.
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 16.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(cardBackground)
-                .padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DailyTotalSelector(
-                title = "Expenses",
-                amount = expenseTotal.formatAsCurrency(),
-                tint = ExpenseOrange,
-                icon = Icons.Default.ShoppingCart,
-                selected = selectedTab == "Expenses",
-                textColor = primaryText,
-                modifier = Modifier.weight(1f),
-                onClick = { selectedTab = "Expenses" },
+            CalendarMonthCard(
+                month = state.yearMonth, selectedDate = selectedDate, expenseDates = state.daysWithTransactions,
+                bills = bills.rows, onSelectDate = onSelectDate,
+                onPreviousMonth = onPreviousMonth, onNextMonth = onNextMonth,
             )
-            Box(
-                Modifier.width(1.dp).height(38.dp)
-                    .background(if (isDark) Color(0xFF414653) else Color(0xFFDDE1EA))
-            )
-            DailyTotalSelector(
-                title = "Bills",
-                amount = billTotal.formatAsCurrency(),
-                tint = BillPurple,
-                icon = Icons.Default.ReceiptLong,
-                selected = selectedTab == "Bills",
-                textColor = primaryText,
-                modifier = Modifier.weight(1f),
-                onClick = { selectedTab = "Bills" },
-            )
-        }
-
-        if (selectedTab == "Expenses") {
-            SectionHeading("Expenses on this date", expenseTotal.formatAsCurrency(), primaryText, secondaryText)
-            if (selectedExpenses.isEmpty()) {
-                EmptyDayMessage("No expenses recorded on this date", secondaryText, cardBackground)
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 16.dp)
+                    .clip(RoundedCornerShape(22.dp)).background(cardBackground).padding(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DailyTotalSelector("Expenses", expenseTotal.formatAsCurrency(), ExpenseOrange, Icons.Default.ShoppingCart,
+                    selectedTab == "Expenses", primaryText, Modifier.weight(1f)) { selectedTab = "Expenses" }
+                Box(Modifier.width(1.dp).height(34.dp).background(if (isDark) Color(0xFF414653) else Color(0xFFDDE1EA)))
+                DailyTotalSelector("Bills", billTotal.formatAsCurrency(), ExpenseOrange, Icons.Default.ReceiptLong,
+                    selectedTab == "Bills", primaryText, Modifier.weight(1f)) { selectedTab = "Bills" }
+            }
+            if (selectedTab == "Expenses") {
+                SectionHeading("Expenses on this date", expenseTotal.formatAsCurrency(), primaryText, secondaryText)
+                if (selectedExpenses.isEmpty()) EmptyDayMessage("No expenses recorded on this date", secondaryText, cardBackground)
+                else selectedExpenses.forEach { ExpenseDayRow(it, cardBackground, primaryText, secondaryText) }
             } else {
-                selectedExpenses.forEach { expense ->
-                    ExpenseDayRow(expense, cardBackground, primaryText, secondaryText)
-                }
-            }
-        } else {
-            SectionHeading("Bills for this date", billTotal.formatAsCurrency(), primaryText, secondaryText)
-            if (billsForDate.isEmpty()) {
-                EmptyDayMessage("No bills due on this date", secondaryText, cardBackground)
-            } else {
-                billsForDate.forEach { bill ->
-                    BillDayRow(bill, cardBackground, primaryText, secondaryText)
-                }
+                SectionHeading("Bills for this date", billTotal.formatAsCurrency(), primaryText, secondaryText)
+                if (billsForDate.isEmpty()) EmptyDayMessage("No bills due on this date", secondaryText, cardBackground)
+                else billsForDate.forEach { BillDayRow(it, cardBackground, primaryText, secondaryText) }
             }
         }
 
-        Button(
-            onClick = if (selectedTab == "Expenses") onAddExpense else onOpenBills,
-            modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = CalendarNavy, contentColor = Color.White),
-            shape = RoundedCornerShape(28.dp),
-            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 13.dp),
-        ) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(if (selectedTab == "Expenses") "Add Expense" else "Manage Bills", fontWeight = FontWeight.SemiBold)
+        if (drawerProgress > 0.001f) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.22f * drawerProgress))
+                .clickable { showNavigationMenu = false })
+            Surface(
+                Modifier.fillMaxHeight().width(drawerWidth)
+                    .graphicsLayer { translationX = -drawerWidthPx * (1f - drawerProgress) },
+                color = if (isDark) Color(0xFF1B2027) else Color(0xFFF7F8FA),
+                shape = RoundedCornerShape(topEnd = 34.dp, bottomEnd = 34.dp),
+                shadowElevation = 16.dp,
+            ) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                    .padding(horizontal = 22.dp, vertical = 18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = if (isDark) Color(0xFF2A313A) else Color(0xFFE9EDF0)) {
+                            Icon(Icons.Default.ShoppingCart, null, tint = ExpenseOrange, modifier = Modifier.padding(13.dp).size(28.dp))
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Expense", color = primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            Text("Expense & Bills Tracker", color = secondaryText, fontSize = 12.sp)
+                        }
+                        IconButton(onClick = { showNavigationMenu = false }) {
+                            Icon(Icons.Default.Close, "Close menu", tint = primaryText)
+                        }
+                    }
+                    Spacer(Modifier.height(24.dp))
+                    HorizontalDivider(color = if (isDark) Color(0xFF343B44) else Color(0xFFE1E5E9))
+                    Spacer(Modifier.height(22.dp))
+                    DrawerItem("Home", Icons.Default.Home, primaryText, secondaryText, true) { showNavigationMenu = false }
+                    DrawerItem("Budget", Icons.Default.CalendarMonth, primaryText, secondaryText) {
+                        showNavigationMenu = false; onOpenBudget()
+                    }
+                    DrawerItem("Expenses", Icons.Default.ShoppingCart, primaryText, secondaryText) {
+                        showNavigationMenu = false; onOpenTransactions()
+                    }
+                    DrawerItem("Bills", Icons.Default.ReceiptLong, primaryText, secondaryText) {
+                        showNavigationMenu = false; onOpenBills()
+                    }
+                    Spacer(Modifier.weight(1f))
+                    HorizontalDivider(color = if (isDark) Color(0xFF343B44) else Color(0xFFE1E5E9))
+                    Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.CalendarMonth, null, tint = secondaryText)
+                        Spacer(Modifier.width(12.dp))
+                        Text(state.yearMonth.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())),
+                            color = primaryText, fontWeight = FontWeight.Medium)
+                    }
+                    Button(
+                        onClick = { showNavigationMenu = false; onAddExpense() },
+                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = ExpenseOrange, contentColor = Color(0xFF17211D)),
+                    ) {
+                        Icon(Icons.Default.Add, null); Spacer(Modifier.width(10.dp))
+                        Text("Add Expense", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun DrawerItem(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    primary: Color,
+    secondary: Color,
+    selected: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(if (selected) Color(0xFF2B3A35) else Color.Transparent)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = if (selected) ExpenseOrange else secondary, modifier = Modifier.size(23.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(label, color = primary, fontSize = 16.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
     }
 }
 
@@ -209,7 +242,7 @@ private fun DailyTotalSelector(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) CalendarNavy else Color.Transparent)
+            .background(if (selected) ExpenseOrange else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
@@ -220,7 +253,7 @@ private fun DailyTotalSelector(
         Column {
             Text(
                 amount,
-                color = if (selected) Color.White else textColor,
+                color = if (selected) Color(0xFF17211D) else textColor,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -228,7 +261,7 @@ private fun DailyTotalSelector(
             )
             Text(
                 title,
-                color = if (selected) Color.White.copy(alpha = 0.88f) else textColor,
+                color = if (selected) Color(0xFF17211D) else textColor,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
             )
@@ -295,14 +328,14 @@ private fun CalendarMonthCard(
                             Column(
                                 modifier = Modifier.width(42.dp).height(44.dp)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(if (selected) Color.White else Color.Transparent)
+                                    .background(if (selected) ExpenseOrange else Color.Transparent)
                                     .padding(top = 4.dp, bottom = 3.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
                                     date.dayOfMonth.toString(),
-                                    color = if (selected) CalendarNavy else Color.White,
+                                    color = if (selected) Color(0xFF17211D) else Color.White,
                                     fontSize = 15.sp,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 )
@@ -325,9 +358,9 @@ private fun CalendarMonthCard(
         ) {
             CalendarLegendDot(ExpenseOrange, "Expense")
             Spacer(Modifier.width(16.dp))
-            CalendarLegendDot(BillPurple, "Bill due")
+            CalendarLegendDot(ExpenseOrange, "Bill due")
             Spacer(Modifier.width(16.dp))
-            CalendarLegendDot(PaidGreen, "Bill paid")
+            CalendarLegendDot(ExpenseOrange, "Bill paid")
         }
     }
 }
@@ -386,7 +419,7 @@ private fun BillDayRow(row: BillRow, background: Color, primary: Color, secondar
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(row.bill.name, color = primary, fontWeight = FontWeight.SemiBold)
-                Text(if (row.paid) "Paid" else "Due today", color = if (row.paid) PaidGreen else BillPurple, fontSize = 12.sp)
+                Text(if (row.paid) "Paid" else "Due today", color = ExpenseOrange, fontSize = 12.sp)
             }
             Text(row.bill.amountMinor.formatAsCurrency(), color = primary, fontWeight = FontWeight.Bold)
         }

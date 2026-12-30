@@ -44,65 +44,13 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
         val route = entry?.destination?.route
-        val showDock = route == Destination.Dashboard.route || route == Destination.Transactions.route
-        Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            bottomBar = {
-                if (showDock) {
-                    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 14.dp), contentAlignment = Alignment.Center) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(0.5f).widthIn(max = 300.dp).height(58.dp),
-                            shape = RoundedCornerShape(999.dp),
-                            color = Color.Transparent,
-                            shadowElevation = 18.dp,
-                            border = BorderStroke(1.dp, if (dark) darkOutline else Color(0xFF0F172A).copy(alpha = .08f)),
-                        ) {
-                            Box(
-                                Modifier.background(
-                                    Brush.horizontalGradient(
-                                        if (dark) listOf(darkSurface, darkSurface, darkSurface)
-                                        else listOf(Color(0xE6FFFFFF), Color(0xD9FFFFFF), Color(0xE6FFFFFF))
-                                    ), RoundedCornerShape(999.dp)
-                                ).padding(horizontal = 8.dp),
-                            ) {
-                                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                    IconButton(onClick = {
-                                        nav.navigate(Destination.Dashboard.route) {
-                                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                            launchSingleTop = true; restoreState = true
-                                        }
-                                    }, modifier = Modifier.size(40.dp)) {
-                                        Icon(Icons.Default.Home, "Home", tint = if (route == Destination.Dashboard.route) if (dark) darkAccent else MaterialTheme.colorScheme.onBackground else if (dark) darkTextSecondary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
-                                    }
-                                    FloatingActionButton(
-                                        onClick = { nav.navigate(Destination.AddExpense.routeForAdd()) },
-                                        shape = CircleShape,
-                                        containerColor = if (dark) darkAccent else Color(0xFFF28A24),
-                                        contentColor = if (dark) darkOnAccent else Color.White,
-                                        modifier = Modifier.size(48.dp),
-                                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp, pressedElevation = 10.dp),
-                                    ) { Icon(Icons.Default.Add, "Add transaction", modifier = Modifier.size(21.dp)) }
-                                    IconButton(onClick = {
-                                        nav.navigate(Destination.Transactions.route) {
-                                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                            launchSingleTop = true; restoreState = true
-                                        }
-                                    }, modifier = Modifier.size(48.dp)) {
-                                        Icon(Icons.Default.ReceiptLong, "Transactions", tint = if (route == Destination.Transactions.route) if (dark) darkAccent else MaterialTheme.colorScheme.onBackground else if (dark) darkTextSecondary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-        ) { padding ->
-            NavHost(navController = nav, startDestination = Destination.Dashboard.route, modifier = Modifier.padding(padding)) {
+        NavHost(navController = nav, startDestination = Destination.Dashboard.route, modifier = Modifier.fillMaxSize()) {
                 composable(Destination.Dashboard.route) {
                     ModernHomeScreen(
                         onAddSpending = { nav.navigate(Destination.AddExpense.routeForAdd()) },
                         onBillsClick = { nav.navigate(Destination.Bills.route) },
                         onMonthClick = { nav.navigate(Destination.Transactions.route) },
+                        onOpenTransactions = { nav.navigate(Destination.Transactions.route) },
                         isDark = dark,
                         onThemeSelected = { selectedMode ->
                             scope.launch { prefs.setThemeMode(selectedMode) }
@@ -130,6 +78,5 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                     AddExpenseScreen(expenseId = id, initialIncome = false, onNavigateBack = { nav.popBackStack() })
                 }
             }
-        }
     }
 }
