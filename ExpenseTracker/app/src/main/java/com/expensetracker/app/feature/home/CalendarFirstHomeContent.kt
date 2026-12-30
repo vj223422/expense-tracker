@@ -223,12 +223,12 @@ private fun DrawerItem(
 private fun DailyTotalSelector(
     title: String,
     amount: String,
-    supportingAmount: String? = null,
     tint: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     textColor: Color,
     modifier: Modifier,
+    supportingAmount: String? = null,
     onClick: () -> Unit,
 ) {
     Row(
