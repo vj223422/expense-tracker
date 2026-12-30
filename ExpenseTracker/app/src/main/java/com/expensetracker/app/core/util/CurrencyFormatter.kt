@@ -16,7 +16,30 @@ import java.util.Locale
 // (Dispatchers.IO), sometimes for the same alert.
 private fun currencyFormat(): NumberFormat = NumberFormat.getCurrencyInstance(Locale("en", "IN"))
 
-fun Long.formatAsCurrency(): String = currencyFormat().format(this / 100.0)
+/**
+ * Compact Indian currency display used consistently across the app.
+ * Values below 10,000 remain unscaled; larger values use K, L and Cr.
+ * Storage and calculations remain in exact minor units.
+ */
+fun Long.formatAsCurrency(): String {
+    val amount = BigDecimal.valueOf(this).movePointLeft(2)
+    val absolute = amount.abs()
+    val (divisor, suffix) = when {
+        absolute >= BigDecimal("10000000") -> BigDecimal("10000000") to "Cr"
+        absolute >= BigDecimal("100000") -> BigDecimal("100000") to "L"
+        absolute >= BigDecimal("10000") -> BigDecimal("1000") to "K"
+        else -> null to ""
+    }
+    return if (divisor == null) {
+        NumberFormat.getCurrencyInstance(Locale("en", "IN")).apply {
+            minimumFractionDigits = 2
+            maximumFractionDigits = 2
+        }.format(amount)
+    } else {
+        val compact = amount.divide(divisor, 2, RoundingMode.HALF_UP)
+        "₹" + String.format(Locale.US, "%.2f", compact) + suffix
+    }
+}
 
 /** Plain "1234.50" — no currency symbol/grouping — for prefilling an editable amount field;
  * round-trips through [parseAmountToMinorUnits] (which also expects a bare '.'-decimal string). */
