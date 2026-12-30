@@ -66,7 +66,7 @@ fun CalendarFirstHomeContent(
     onMenuClick: () -> Unit,
     onThemeSelected: (ThemeMode) -> Unit,
 ) {
-    var selectedTab by rememberSaveable { mutableStateOf("Expenses") }
+    var selectedTab by rememberSaveable { mutableStateOf("Transactions") }
     val drawerProgress = 0f
     val density = LocalDensity.current
     val selectedDate = state.selectedDate
@@ -81,7 +81,13 @@ fun CalendarFirstHomeContent(
             } else minOf(row.bill.dueDay, state.yearMonth.lengthOfMonth()) == selectedDate.dayOfMonth
         }
     }
+    val selectedTransactions = remember(state.selectedDayExpenses, selectedDate) {
+        state.selectedDayExpenses
+            .filter { !it.note.startsWith("Bill payment:", ignoreCase = true) }
+            .sortedByDescending { it.createdAtEpochMillis }
+    }
     val expenseTotal = selectedExpenses.sumOf { it.amountMinor }
+    val receivedTotal = selectedTransactions.filter { it.isIncome }.sumOf { it.amountMinor }
     val billTotal = billsForDate.sumOf { it.bill.amountMinor }
     val pageBackground = if (isDark) Color(0xFF17191D) else Color(0xFFF8F9FC)
     val cardBackground = if (isDark) Color(0xFF22262C) else Color.White
@@ -135,15 +141,23 @@ fun CalendarFirstHomeContent(
                     .clip(RoundedCornerShape(22.dp)).background(cardBackground).padding(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DailyTotalSelector("Expenses", expenseTotal.formatAsCurrency(), ExpenseOrange, Icons.Default.ShoppingCart,
-                    selectedTab == "Expenses", primaryText, Modifier.weight(1f)) { selectedTab = "Expenses" }
+                DailyTotalSelector(
+                    title = "Transactions",
+                    amount = "−${expenseTotal.formatAsCurrency()}",
+                    supportingAmount = "+${receivedTotal.formatAsCurrency()} received",
+                    tint = ExpenseOrange,
+                    icon = Icons.Default.ShoppingCart,
+                    selected = selectedTab == "Transactions",
+                    textColor = primaryText,
+                    modifier = Modifier.weight(1f),
+                ) { selectedTab = "Transactions" }
                 Box(Modifier.width(1.dp).height(34.dp).background(if (isDark) Color(0xFF414653) else Color(0xFFDDE1EA)))
                 DailyTotalSelector("Bills", billTotal.formatAsCurrency(), ExpenseOrange, Icons.Default.ReceiptLong,
                     selectedTab == "Bills", primaryText, Modifier.weight(1f)) { selectedTab = "Bills" }
             }
-            if (selectedTab == "Expenses") {
-                if (selectedExpenses.isEmpty()) EmptyDayMessage("No expenses recorded on this date", secondaryText, cardBackground)
-                else selectedExpenses.forEach { ExpenseDayRow(it, cardBackground, primaryText, secondaryText) }
+            if (selectedTab == "Transactions") {
+                if (selectedTransactions.isEmpty()) EmptyDayMessage("No transactions recorded on this date", secondaryText, cardBackground)
+                else selectedTransactions.forEach { ExpenseDayRow(it, cardBackground, primaryText, secondaryText) }
             } else {
                 if (billsForDate.isEmpty()) EmptyDayMessage("No bills due on this date", secondaryText, cardBackground)
                 else billsForDate.forEach { BillDayRow(it, cardBackground, primaryText, secondaryText) }
@@ -209,6 +223,7 @@ private fun DrawerItem(
 private fun DailyTotalSelector(
     title: String,
     amount: String,
+    supportingAmount: String? = null,
     tint: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
@@ -245,11 +260,21 @@ private fun DailyTotalSelector(
             Text(
                 amount,
                 color = if (selected) Color(0xFF17211D) else textColor,
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
             )
+            if (supportingAmount != null) {
+                Text(
+                    supportingAmount,
+                    color = if (selected) Color(0xFF17211D) else textColor,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
             Text(
                 title,
                 color = if (selected) Color(0xFF17211D) else textColor,
@@ -395,7 +420,11 @@ private fun ExpenseDayRow(expense: Expense, background: Color, primary: Color, s
                 Text(expense.note.ifBlank { expense.category.displayName }, color = primary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(expense.category.displayName, color = secondary, fontSize = 12.sp)
             }
-            Text(expense.amountMinor.formatAsCurrency(), color = primary, fontWeight = FontWeight.Bold)
+            Text(
+                (if (expense.isIncome) "+" else "−") + expense.amountMinor.formatAsCurrency(),
+                color = if (expense.isIncome) ExpenseOrange else primary,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
