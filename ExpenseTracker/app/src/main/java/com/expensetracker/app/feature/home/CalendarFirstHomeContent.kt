@@ -132,7 +132,7 @@ fun CalendarFirstHomeContent(
                     selectedTab == "Bills", primaryText, Modifier.weight(1f)) { selectedTab = "Bills" }
             }
             if (selectedTab == "Expenses") {
-                SectionHeading("Expenses on this date", expenseTotal.formatAsCurrency(), primaryText, secondaryText)
+                SectionHeading("Remaining Balance", state.remainingMinor.formatAsCurrency(), primaryText, secondaryText)
                 if (selectedExpenses.isEmpty()) EmptyDayMessage("No expenses recorded on this date", secondaryText, cardBackground)
                 else selectedExpenses.forEach { ExpenseDayRow(it, cardBackground, primaryText, secondaryText) }
             } else {
