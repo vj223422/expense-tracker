@@ -142,11 +142,9 @@ fun CalendarFirstHomeContent(
                     selectedTab == "Bills", primaryText, Modifier.weight(1f)) { selectedTab = "Bills" }
             }
             if (selectedTab == "Expenses") {
-                SectionHeading("Expenses on this date", expenseTotal.formatAsCurrency(), primaryText, secondaryText)
                 if (selectedExpenses.isEmpty()) EmptyDayMessage("No expenses recorded on this date", secondaryText, cardBackground)
                 else selectedExpenses.forEach { ExpenseDayRow(it, cardBackground, primaryText, secondaryText) }
             } else {
-                SectionHeading("Bills for this date", billTotal.formatAsCurrency(), primaryText, secondaryText)
                 if (billsForDate.isEmpty()) EmptyDayMessage("No bills due on this date", secondaryText, cardBackground)
                 else billsForDate.forEach { BillDayRow(it, cardBackground, primaryText, secondaryText) }
             }
@@ -228,9 +226,22 @@ private fun DailyTotalSelector(
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF17211D) else tint, modifier = Modifier.size(21.dp))
-        Spacer(Modifier.width(7.dp))
-        Column {
+        Box(
+            modifier = Modifier.width(42.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (selected) Color(0xFF17211D) else tint,
+                modifier = Modifier.size(23.dp),
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.Center,
+        ) {
             Text(
                 amount,
                 color = if (selected) Color(0xFF17211D) else textColor,
@@ -244,6 +255,7 @@ private fun DailyTotalSelector(
                 color = if (selected) Color(0xFF17211D) else textColor,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
             )
         }
     }
