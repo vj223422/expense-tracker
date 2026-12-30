@@ -54,6 +54,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
         val entry by nav.currentBackStackEntryAsState()
         val route = entry?.destination?.route
         var drawerOpen by remember { mutableStateOf(false) }
+        var openBudgetFromDrawer by remember { mutableStateOf(false) }
         val drawerProgress by androidx.compose.animation.core.animateFloatAsState(
             targetValue = if (drawerOpen) 1f else 0f,
             animationSpec = androidx.compose.animation.core.tween(420),
@@ -82,6 +83,8 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                             onMonthClick = { nav.navigate(Destination.Transactions.route) },
                             onOpenTransactions = { nav.navigate(Destination.Transactions.route) },
                             onMenuClick = { drawerOpen = true },
+                            openBudgetDialog = openBudgetFromDrawer,
+                            onBudgetDialogOpened = { openBudgetFromDrawer = false },
                             isDark = dark,
                             onThemeSelected = { selectedMode -> scope.launch { prefs.setThemeMode(selectedMode) } },
                         )
@@ -135,13 +138,20 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                         Spacer(Modifier.height(24.dp))
                         HorizontalDivider(color = if (dark) Color(0xFF343B44) else Color(0xFFE1E5E9))
                         Spacer(Modifier.height(22.dp))
-                        GlobalDrawerItem("Home", Icons.Default.Home, route == Destination.Dashboard.route, dark) {
+                        GlobalDrawerItem("Home", Icons.Default.Home, route == Destination.Dashboard.route && !openBudgetFromDrawer, dark) {
                             drawerOpen = false
+                            openBudgetFromDrawer = false
                             nav.navigate(Destination.Dashboard.route) { launchSingleTop = true }
                         }
-                        GlobalDrawerItem("Budget", Icons.Default.CalendarMonth, route == Destination.Dashboard.route, dark) {
+                        GlobalDrawerItem("Budget", Icons.Default.CalendarMonth, route == Destination.Dashboard.route && openBudgetFromDrawer, dark) {
                             drawerOpen = false
-                            nav.navigate(Destination.Dashboard.route) { launchSingleTop = true }
+                            if (route != Destination.Dashboard.route) {
+                                nav.navigate(Destination.Dashboard.route) {
+                                    popUpTo(Destination.Dashboard.route) { inclusive = false }
+                                    launchSingleTop = true
+                                }
+                            }
+                            openBudgetFromDrawer = true
                         }
                         GlobalDrawerItem("Expenses", Icons.Default.ShoppingCart, route == Destination.Transactions.route, dark) {
                             drawerOpen = false

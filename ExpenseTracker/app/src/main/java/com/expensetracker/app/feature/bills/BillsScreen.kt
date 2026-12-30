@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -65,8 +66,8 @@ fun BillsScreen(onMenuClick: () -> Unit, viewModel: BillsViewModel = koinViewMod
     var displayedYear by remember(state.month) { mutableStateOf(state.month.year) }
     val edgeBrush = if (isDark) Brush.linearGradient(listOf(Color(0xFFFFC078).copy(alpha = .72f), Color(0xFF59616B), Color(0xFF3A414A), Color(0xFFD99555).copy(alpha = .58f))) else Brush.linearGradient(listOf(Color(0xFFFFD7A8), Color(0xFFFFFFFF), Color(0xFFE9D9C8), Color(0xFFF2B66F)))
 
-    Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else MaterialTheme.colorScheme.background).padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().background(if (isDark) darkBackground else MaterialTheme.colorScheme.background).statusBarsPadding().padding(20.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onMenuClick) { Icon(Icons.Default.Menu, contentDescription = "Open navigation menu") }
             Column(Modifier.weight(1f)) {
                 Text("Monthly bills", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

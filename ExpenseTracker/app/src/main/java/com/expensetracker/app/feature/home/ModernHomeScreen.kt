@@ -16,6 +16,8 @@ fun ModernHomeScreen(
     onMonthClick: () -> Unit,
     onOpenTransactions: () -> Unit,
     onMenuClick: () -> Unit,
+    openBudgetDialog: Boolean,
+    onBudgetDialogOpened: () -> Unit,
     isDark: Boolean,
     onThemeSelected: (ThemeMode) -> Unit,
     viewModel: DashboardViewModel = koinViewModel(),
@@ -26,6 +28,13 @@ fun ModernHomeScreen(
     val bills by billsViewModel.state.collectAsStateWithLifecycle()
     var showBudgetManager by remember { mutableStateOf(false) }
     var showBillsManager by remember { mutableStateOf(false) }
+
+    LaunchedEffect(openBudgetDialog) {
+        if (openBudgetDialog) {
+            showBudgetManager = true
+            onBudgetDialogOpened()
+        }
+    }
 
     LaunchedEffect(state.yearMonth) {
         billsViewModel.changeMonth(state.yearMonth)
