@@ -169,7 +169,7 @@ private fun HomeKpiCard(
 ) {
     Column(
         modifier = modifier
-            .heightIn(min = 82.dp)
+            .height(94.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(if (highlighted) Color(0xFF25352F) else background)
             .padding(horizontal = 8.dp, vertical = 10.dp),
@@ -181,7 +181,7 @@ private fun HomeKpiCard(
             Text(amount, color = primary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
         }
         Text(title, color = secondary, fontSize = 10.sp, maxLines = 1, softWrap = false)
-        if (title != "Remaining") Text("(This Month)", color = secondary, fontSize = 9.sp, maxLines = 1, softWrap = false)
+        Text("(This Month)", color = secondary, fontSize = 9.sp, maxLines = 1, softWrap = false)
     }
 }
 
@@ -223,8 +223,9 @@ private fun DailyTotalSelector(
             .clip(RoundedCornerShape(24.dp))
             .background(if (selected) ExpenseOrange else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 7.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.Center,
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF17211D) else tint, modifier = Modifier.size(21.dp))
