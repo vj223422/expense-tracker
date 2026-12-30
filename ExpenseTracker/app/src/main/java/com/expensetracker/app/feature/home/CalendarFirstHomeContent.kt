@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -115,6 +116,15 @@ fun CalendarFirstHomeContent(
                 }
                 ThemeModeSwitch(isDark = isDark, onThemeSelected = onThemeSelected)
             }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HomeKpiCard("Remaining", state.remainingMinor.formatAsCurrency(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true)
+                HomeKpiCard("Expenses", state.totalSpentMinor.formatAsCurrency(), Icons.Default.ShoppingCart, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
+                HomeKpiCard("Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.ReceiptLong, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
+            }
             CalendarMonthCard(
                 month = state.yearMonth, selectedDate = selectedDate, expenseDates = state.daysWithTransactions,
                 bills = bills.rows, onSelectDate = onSelectDate,
@@ -132,7 +142,7 @@ fun CalendarFirstHomeContent(
                     selectedTab == "Bills", primaryText, Modifier.weight(1f)) { selectedTab = "Bills" }
             }
             if (selectedTab == "Expenses") {
-                SectionHeading("Remaining Balance", state.remainingMinor.formatAsCurrency(), primaryText, secondaryText)
+                SectionHeading("Expenses on this date", expenseTotal.formatAsCurrency(), primaryText, secondaryText)
                 if (selectedExpenses.isEmpty()) EmptyDayMessage("No expenses recorded on this date", secondaryText, cardBackground)
                 else selectedExpenses.forEach { ExpenseDayRow(it, cardBackground, primaryText, secondaryText) }
             } else {
@@ -143,6 +153,35 @@ fun CalendarFirstHomeContent(
         }
 
 
+    }
+}
+
+@Composable
+private fun HomeKpiCard(
+    title: String,
+    amount: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    primary: Color,
+    secondary: Color,
+    background: Color,
+    modifier: Modifier,
+    highlighted: Boolean = false,
+) {
+    Column(
+        modifier = modifier
+            .heightIn(min = 82.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (highlighted) Color(0xFF25352F) else background)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = ExpenseOrange, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(5.dp))
+            Text(amount, color = primary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        }
+        Text(title, color = secondary, fontSize = 10.sp, maxLines = 1, softWrap = false)
+        if (title != "Remaining") Text("(This Month)", color = secondary, fontSize = 9.sp, maxLines = 1, softWrap = false)
     }
 }
 
@@ -184,17 +223,17 @@ private fun DailyTotalSelector(
             .clip(RoundedCornerShape(24.dp))
             .background(if (selected) ExpenseOrange else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
+            .padding(horizontal = 7.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF17211D) else tint, modifier = Modifier.size(27.dp))
-        Spacer(Modifier.width(10.dp))
+        Icon(icon, contentDescription = null, tint = if (selected) Color(0xFF17211D) else tint, modifier = Modifier.size(21.dp))
+        Spacer(Modifier.width(7.dp))
         Column {
             Text(
                 amount,
                 color = if (selected) Color(0xFF17211D) else textColor,
-                fontSize = 17.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
@@ -202,7 +241,7 @@ private fun DailyTotalSelector(
             Text(
                 title,
                 color = if (selected) Color(0xFF17211D) else textColor,
-                fontSize = 12.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
             )
         }
