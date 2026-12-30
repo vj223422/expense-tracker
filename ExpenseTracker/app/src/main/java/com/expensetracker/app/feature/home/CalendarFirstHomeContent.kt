@@ -121,7 +121,7 @@ fun CalendarFirstHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HomeKpiCard("Remaining", state.remainingMinor.formatAsCurrency(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true)
+                HomeKpiCard("Balance", state.remainingMinor.formatAsCurrency(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true)
                 HomeKpiCard("Expenses", state.totalSpentMinor.formatAsCurrency(), Icons.Default.ShoppingCart, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
                 HomeKpiCard("Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.ReceiptLong, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
             }
