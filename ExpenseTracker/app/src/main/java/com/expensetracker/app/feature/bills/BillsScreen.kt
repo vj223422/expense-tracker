@@ -89,7 +89,7 @@ fun BillsScreen(onMenuClick: () -> Unit, viewModel: BillsViewModel = koinViewMod
         }
         Surface(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp),
-            shape = RoundedCornerShape(18.dp),
+            shape = MaterialTheme.shapes.large,
             color = card,
             border = BorderStroke(1.dp, outline),
         ) {
@@ -105,10 +105,10 @@ fun BillsScreen(onMenuClick: () -> Unit, viewModel: BillsViewModel = koinViewMod
             }
         }
         Surface(
-            shape = RoundedCornerShape(22.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             color = card,
             border = BorderStroke(1.dp, outline),
-            shadowElevation = 0.dp,
+            shadowElevation = 1.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(20.dp)) {
