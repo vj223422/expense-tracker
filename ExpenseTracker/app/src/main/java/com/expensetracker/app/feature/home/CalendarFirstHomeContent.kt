@@ -45,6 +45,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.text.NumberFormat
 
 private val CalendarNavy = Color(0xFF22262C)
 private val ExpenseOrange = Color(0xFF9DE8C4)
@@ -67,6 +68,7 @@ fun CalendarFirstHomeContent(
     onThemeSelected: (ThemeMode) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf("Transactions") }
+    var showBalanceDetails by rememberSaveable { mutableStateOf(false) }
     val drawerProgress = 0f
     val density = LocalDensity.current
     val selectedDate = state.selectedDate
@@ -127,7 +129,7 @@ fun CalendarFirstHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HomeKpiCard("Balance", state.remainingMinor.formatAsCurrency(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true)
+                HomeKpiCard("Balance", state.remainingMinor.formatAsCurrency(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true, onClick = { showBalanceDetails = true })
                 HomeKpiCard("Expenses", state.totalSpentMinor.formatAsCurrency(), Icons.Default.ShoppingCart, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
                 HomeKpiCard("Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.ReceiptLong, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
             }
@@ -164,7 +166,35 @@ fun CalendarFirstHomeContent(
             }
         }
 
-
+        if (showBalanceDetails) {
+            val exactBalance = remember(state.remainingMinor) {
+                NumberFormat.getCurrencyInstance(Locale("en", "IN")).apply {
+                    minimumFractionDigits = 2
+                    maximumFractionDigits = 2
+                }.format(state.remainingMinor / 100.0)
+            }
+            ModalBottomSheet(
+                onDismissRequest = { showBalanceDetails = false },
+                containerColor = cardBackground,
+                contentColor = primaryText,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                dragHandle = {
+                    Box(
+                        Modifier.padding(vertical = 12.dp).width(36.dp).height(4.dp)
+                            .clip(CircleShape).background(secondaryText.copy(alpha = 0.45f))
+                    )
+                },
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text("Remaining balance", color = secondaryText, style = MaterialTheme.typography.labelLarge)
+                    Text(exactBalance, color = primaryText, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("Exact available balance", color = secondaryText, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
     }
 }
 
@@ -178,12 +208,14 @@ private fun HomeKpiCard(
     background: Color,
     modifier: Modifier,
     highlighted: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
             .height(94.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(if (highlighted) Color(0xFF25352F) else background)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.Center,
     ) {
