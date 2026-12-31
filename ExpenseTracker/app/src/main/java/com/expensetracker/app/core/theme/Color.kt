@@ -3,9 +3,9 @@ package com.expensetracker.app.core.theme
 import androidx.compose.ui.graphics.Color
 
 // Light palette — intentionally unchanged.
-val primaryLight = Color(0xFFF28A24)
+val primaryLight = Color(0xFFD9823B)
 val onPrimaryLight = Color.White
-val primaryContainerLight = Color(0xFFFFEBD6)
+val primaryContainerLight = Color(0xFFF5E2D0)
 val onPrimaryContainerLight = Color(0xFF4A2B12)
 val secondaryLight = Color(0xFF806B5B)
 val onSecondaryLight = Color.White
@@ -15,9 +15,9 @@ val tertiaryLight = Color(0xFF7B6A91)
 val onTertiaryLight = Color.White
 val tertiaryContainerLight = Color(0xFFF0DFFF)
 val onTertiaryContainerLight = Color(0xFF281342)
-val errorLight = Color(0xFFBA1A1A)
+val errorLight = Color(0xFFB65F5B)
 val onErrorLight = Color.White
-val errorContainerLight = Color(0xFFFFDAD6)
+val errorContainerLight = Color(0xFFF3DEDA)
 val onErrorContainerLight = Color(0xFF410002)
 val backgroundLight = Color(0xFFFFF9F3)
 val onBackgroundLight = Color(0xFF292521)
@@ -82,9 +82,9 @@ val surfaceContainerDark = darkSurfaceElevated
 val surfaceContainerHighDark = darkSurfacePressed
 val surfaceContainerHighestDark = darkSurfacePressed
 
-val safeLight = Color(0xFF25845B)
-val warningLight = Color(0xFF986018)
-val dangerLight = Color(0xFFD43B42)
+val safeLight = Color(0xFF54866C)
+val warningLight = Color(0xFF9A784B)
+val dangerLight = Color(0xFFB76561)
 val safeDark = darkSuccess
 val warningDark = darkWarning
 val dangerDark = darkError
@@ -101,12 +101,12 @@ data class CategoryPalette(
 )
 
 val categoryPaletteLight = CategoryPalette(
-    Color(0xFFE94F45), Color(0xFF238FC4), Color(0xFF9854D8), Color(0xFF249A62),
-    Color(0xFFD46A9C), Color(0xFF3977D5), Color(0xFF8B6BC7), Color(0xFF82756F),
+    Color(0xFFC97870), Color(0xFF648FA8), Color(0xFF9478AE), Color(0xFF6D967D),
+    Color(0xFFB77D96), Color(0xFF718DB7), Color(0xFF9182B2), Color(0xFF91877F),
 )
 
 // Retain distinct category hues; these are semantic series, not the primary accent.
 val categoryPaletteDark = CategoryPalette(
-    Color(0xFFFF8178), Color(0xFF5BC5F2), Color(0xFFC18BFF), Color(0xFF4DE0A0),
-    Color(0xFFF09BC4), Color(0xFF8BB5FF), Color(0xFFBBA0F3), Color(0xFFC4B5AE),
+    Color(0xFFD88D85), Color(0xFF83B5C9), Color(0xFFB29ACB), Color(0xFF83B89B),
+    Color(0xFFC99AB0), Color(0xFF91A9CF), Color(0xFFADA1C9), Color(0xFFB7ACA5),
 )
