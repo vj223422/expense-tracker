@@ -143,8 +143,8 @@ fun CalendarFirstHomeContent(
             ) {
                 DailyTotalSelector(
                     title = "Transactions",
-                    amount = "−${expenseTotal.formatAsCurrency()}",
-                    supportingAmount = "+${receivedTotal.formatAsCurrency()} received",
+                    amount = "Expense  −${expenseTotal.formatAsCurrency()}",
+                    supportingAmount = "Received  +${receivedTotal.formatAsCurrency()}",
                     tint = ExpenseOrange,
                     icon = Icons.Default.ShoppingCart,
                     selected = selectedTab == "Transactions",
@@ -231,36 +231,42 @@ private fun DailyTotalSelector(
     supportingAmount: String? = null,
     onClick: () -> Unit,
 ) {
+    val contentColor = if (selected) Color(0xFF17211D) else textColor
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(24.dp))
             .background(if (selected) ExpenseOrange else Color.Transparent)
             .clickable(onClick = onClick)
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .heightIn(min = 76.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier.width(42.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (selected) Color(0xFF17211D) else tint,
-                modifier = Modifier.size(23.dp),
-            )
-        }
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (selected) Color(0xFF17211D) else tint,
+            modifier = Modifier.size(23.dp),
+        )
+        Spacer(Modifier.width(9.dp))
         Column(
             modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
+                title,
+                color = contentColor,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
                 amount,
-                color = if (selected) Color(0xFF17211D) else textColor,
-                fontSize = 13.sp,
+                color = contentColor,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
@@ -268,20 +274,13 @@ private fun DailyTotalSelector(
             if (supportingAmount != null) {
                 Text(
                     supportingAmount,
-                    color = if (selected) Color(0xFF17211D) else textColor,
+                    color = contentColor,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     softWrap = false,
                 )
             }
-            Text(
-                title,
-                color = if (selected) Color(0xFF17211D) else textColor,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-            )
         }
     }
 }
