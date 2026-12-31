@@ -32,6 +32,7 @@ fun StatCard(
         modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
+        shadowElevation = 1.dp,
     ) {
         Column(
             modifier = Modifier
