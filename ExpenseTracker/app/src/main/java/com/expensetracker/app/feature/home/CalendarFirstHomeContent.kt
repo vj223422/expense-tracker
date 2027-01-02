@@ -3,6 +3,7 @@ package com.expensetracker.app.feature.home
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -148,23 +149,33 @@ fun CalendarFirstHomeContent(
                 onPreviousMonth = onPreviousMonth, onNextMonth = onNextMonth,
             )
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 16.dp)
-                    .clip(RoundedCornerShape(22.dp)).background(cardBackground).padding(4.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 DailyTotalSelector(
                     title = "Transactions",
                     amount = "Expense  −${expenseTotal.formatAsCurrency()}",
-                    supportingAmount = "Received  +${receivedTotal.formatAsCurrency()}",
                     tint = ExpenseOrange,
                     icon = Icons.Default.ShoppingCart,
                     selected = selectedTab == "Transactions",
                     textColor = primaryText,
+                    inactiveBackground = cardBackground,
+                    borderColor = if (isDark) Color(0xFF414953) else Color(0xFFD9DEE8),
                     modifier = Modifier.weight(1f),
+                    supportingAmount = "Received  +${receivedTotal.formatAsCurrency()}",
                 ) { selectedTab = "Transactions" }
-                Box(Modifier.width(1.dp).height(34.dp).background(if (isDark) Color(0xFF414653) else Color(0xFFDDE1EA)))
-                DailyTotalSelector("Bills", billTotal.formatAsCurrency(), ExpenseOrange, Icons.Default.ReceiptLong,
-                    selectedTab == "Bills", primaryText, Modifier.weight(1f)) { selectedTab = "Bills" }
+                DailyTotalSelector(
+                    title = "Bills",
+                    amount = billTotal.formatAsCurrency(),
+                    tint = ExpenseOrange,
+                    icon = Icons.Default.ReceiptLong,
+                    selected = selectedTab == "Bills",
+                    textColor = primaryText,
+                    inactiveBackground = cardBackground,
+                    borderColor = if (isDark) Color(0xFF414953) else Color(0xFFD9DEE8),
+                    modifier = Modifier.weight(1f),
+                ) { selectedTab = "Bills" }
             }
             if (selectedTab == "Transactions") {
                 if (selectedTransactions.isEmpty()) EmptyDayMessage("No transactions recorded on this date", secondaryText, cardBackground)
@@ -268,27 +279,30 @@ private fun DailyTotalSelector(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     textColor: Color,
+    inactiveBackground: Color,
+    borderColor: Color,
     modifier: Modifier,
     supportingAmount: String? = null,
     onClick: () -> Unit,
 ) {
-    val contentColor = if (selected) Color(0xFF17211D) else textColor
+    val shape = RoundedCornerShape(22.dp)
+    val contentColor = if (selected) Color(0xFF10251D) else textColor
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) ExpenseOrange else Color.Transparent)
+            .heightIn(min = 92.dp)
+            .clip(shape)
+            .background(if (selected) ExpenseOrange else inactiveBackground)
+            .then(if (selected) Modifier else Modifier.border(1.dp, borderColor, shape))
             .clickable(onClick = onClick)
-            .fillMaxWidth()
-            .heightIn(min = 76.dp)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 11.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             icon,
             contentDescription = null,
-            tint = if (selected) Color(0xFF17211D) else tint,
-            modifier = Modifier.size(23.dp),
+            tint = if (selected) Color(0xFF10251D) else tint,
+            modifier = Modifier.size(24.dp),
         )
         Spacer(Modifier.width(9.dp))
         Column(
@@ -299,11 +313,11 @@ private fun DailyTotalSelector(
             Text(
                 title,
                 color = contentColor,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
             )
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(5.dp))
             Text(
                 amount,
                 color = contentColor,
