@@ -57,6 +57,27 @@ object BankDebitSmsParser {
             return BankDebitSms(amountMinor, date, merchant, null)
         }
 
+        // HDFC Bank email alerts: "Rs.400.00 is debited ... towards VPA ... (payee) on dd-MM-yy"
+        // The same parser is used by SMS and email ingestion, so the UPI reference can
+        // be used by the caller as a stable deduplication key across both sources.
+        val hdfcEmailDebit = Regex(
+            "(?is)\\b(?:Rs\\.?|INR)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)\\s+is\\s+debited\\s+from\\s+your\\s+account\\s+ending\\s+(\\d{4})\\s+towards\\s+VPA\\s+([^\\s]+)(?:\\s*\\(([^)]+)\\))?\\s+on\\s+(\\d{1,2}[-/]\\d{1,2}[-/]\\d{2,4})"
+        ).find(normalized)
+        if (hdfcEmailDebit != null) {
+            val amountMinor = runCatching {
+                BigDecimal(hdfcEmailDebit.groupValues[1].replace(",", ""))
+                    .movePointRight(2).setScale(0).longValueExact()
+            }.getOrNull()?.takeIf { it > 0L } ?: return null
+            val date = parseDate(hdfcEmailDebit.groupValues[5])
+            val payee = hdfcEmailDebit.groupValues[4].trim().takeIf { it.isNotBlank() }
+                ?: hdfcEmailDebit.groupValues[3].substringBefore("@").takeLast(4)
+                    .let { "UPI payment ($it)" }
+            val reference = Regex(
+                "(?i)\\bUPI\\s+transaction\\s+reference\\s+no\\.?\\s*[:.]?\\s*([A-Za-z0-9-]+)"
+            ).find(normalized)?.groupValues?.getOrNull(1)
+            return BankDebitSms(amountMinor, date, payee, reference)
+        }
+
         if (!Regex("(?i)\\bSent\\s*(?:Rs\\.?|INR)\\s*").containsMatchIn(normalized)) return null
 
         val hasRecipient = merchantRegex.containsMatchIn(normalized) || inlineMerchantRegex.containsMatchIn(normalized)
