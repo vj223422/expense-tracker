@@ -15,6 +15,13 @@ data class BankDebitSms(
 
 object BankDebitSmsParser {
     private val amountRegex = Regex("(?i)\\bSent\\s*(?:Rs\\.?|INR)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)")
+    // HDFC card-payment confirmation: the bank says payment was "received towards"
+    // the card, but from the customer's account perspective this is an outgoing payment.
+    private val hdfcCardPaymentAmountRegex = Regex(
+        "(?i)\\bPAYMENT\\s+OF\\s+(?:Rs\\.?|INR)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)\\s+RECEIVED\\s+TOWARDS\\s+YOUR\\s+CREDIT\\s+CARD\\b"
+    )
+    private val hdfcCardLastFourRegex = Regex("(?i)\\bCREDIT\\s+CARD\\s+ENDING\\s+WITH\\s+(\\d{4})\\b")
+    private val hdfcCardDateRegex = Regex("(?i)\\bON\\s+(\\d{1,2}[-/]\\d{1,2}[-/]\\d{2,4})\\b")
     private val merchantRegex = Regex("(?im)^\\s*To\\s+(.+?)\\s*$")
     private val inlineMerchantRegex = Regex("(?i)\\bto\\s+(.+?)\\s*\\.\\s*(?:RRN|Ref(?:erence)?)\\b")
     private val dateRegex = Regex("(?im)^\\s*On\\s*[:\\-]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s*$")
@@ -36,6 +43,19 @@ object BankDebitSmsParser {
             .replace('\r', '\n')
             .replace(Regex("[ \\t]+"), " ")
             .trim()
+
+        val hdfcCardPayment = hdfcCardPaymentAmountRegex.find(normalized)
+        if (hdfcCardPayment != null) {
+            val amountMinor = runCatching {
+                BigDecimal(hdfcCardPayment.groupValues[1].replace(",", ""))
+                    .movePointRight(2).setScale(0).longValueExact()
+            }.getOrNull()?.takeIf { it > 0L } ?: return null
+            val dateText = hdfcCardDateRegex.find(normalized)?.groupValues?.getOrNull(1) ?: return null
+            val date = parseDate(dateText)
+            val lastFour = hdfcCardLastFourRegex.find(normalized)?.groupValues?.getOrNull(1)
+            val merchant = if (lastFour != null) "HDFC Credit Card Payment ($lastFour)" else "HDFC Credit Card Payment"
+            return BankDebitSms(amountMinor, date, merchant, null)
+        }
 
         if (!Regex("(?i)\\bSent\\s*(?:Rs\\.?|INR)\\s*").containsMatchIn(normalized)) return null
 
