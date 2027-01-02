@@ -9,6 +9,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AccountBalanceWallet
@@ -18,9 +23,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
@@ -454,41 +456,76 @@ private fun ExpenseDayRow(
     onEdit: () -> Unit,
     onDelete: suspend () -> Boolean,
 ) {
-    var menuExpanded by remember(expense.id) { mutableStateOf(false) }
+    var revealed by remember(expense.id) { mutableStateOf(false) }
     var confirmDelete by remember(expense.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(15.dp),
-        color = background,
-        shadowElevation = 1.dp,
+    val actionWidth = 144.dp
+    val density = LocalDensity.current
+    val actionWidthPx = with(density) { actionWidth.toPx() }
+    val offsetX by animateFloatAsState(
+        targetValue = if (revealed) -actionWidthPx else 0f,
+        animationSpec = tween(180),
+        label = "transactionSwipe",
+    )
+
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(15.dp)),
     ) {
-        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(expense.note.ifBlank { expense.category.displayName }, color = primary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(expense.category.displayName, color = secondary, fontSize = 12.sp)
+        Row(
+            modifier = Modifier.align(Alignment.CenterEnd).width(actionWidth).fillMaxHeight()
+                .background(background),
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = { revealed = false; onEdit() },
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Default.Edit, contentDescription = "Edit transaction", tint = primary)
             }
-            Text(
-                (if (expense.isIncome) "+" else "−") + expense.amountMinor.formatAsCurrency(),
-                color = if (expense.isIncome) ExpenseOrange else primary,
-                fontWeight = FontWeight.Bold,
-            )
-            Box {
-                IconButton(onClick = { menuExpanded = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "Transaction actions", tint = secondary)
-                }
-                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                    DropdownMenuItem(
-                        text = { Text("Edit") },
-                        leadingIcon = { Icon(Icons.Default.Edit, null) },
-                        onClick = { menuExpanded = false; onEdit() },
+            IconButton(
+                onClick = { revealed = false; confirmDelete = true },
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete transaction", tint = MaterialTheme.colorScheme.error)
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth()
+                .graphicsLayer { translationX = offsetX }
+                .pointerInput(expense.id, revealed) {
+                    var dragDistance = 0f
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            dragDistance += dragAmount
+                        },
+                        onDragEnd = {
+                            if (dragDistance < -actionWidthPx * 0.25f) revealed = true
+                            else if (dragDistance > actionWidthPx * 0.25f) revealed = false
+                            dragDistance = 0f
+                        },
+                        onDragCancel = { dragDistance = 0f },
                     )
-                    DropdownMenuItem(
-                        text = { Text("Delete") },
-                        leadingIcon = { Icon(Icons.Default.Delete, null) },
-                        onClick = { menuExpanded = false; confirmDelete = true },
-                    )
+                },
+            shape = RoundedCornerShape(15.dp),
+            color = background,
+            shadowElevation = 1.dp,
+        ) {
+            Row(
+                Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(expense.note.ifBlank { expense.category.displayName }, color = primary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(expense.category.displayName, color = secondary, fontSize = 12.sp)
                 }
+                Text(
+                    (if (expense.isIncome) "+" else "−") + expense.amountMinor.formatAsCurrency(),
+                    color = if (expense.isIncome) ExpenseOrange else primary,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }
