@@ -103,42 +103,52 @@ class DashboardViewModel(
                     else -> 0L
                 }
                 var carryForward = appPreferences.getCarryForward(profileId, cycleMonth)
-                // Calendar-month rollover is automatic: when this month has no
-                // explicitly saved carry-forward, derive it from the previous
-                // month's actual available purse and persist it for later months.
+                // Walk forward from the earliest recorded budget month so rollover
+                // also works when the user opens a later month without visiting each
+                // intermediate month first.
                 if (carryForward == 0L) {
                     val previousMonth = displayedMonth.minusMonths(1)
-                    val previousLabel = previousMonth.toString()
-                    val previousBaseStored = appPreferences.getCycleBaseBudget(profileId, previousLabel)
-                    val previousConfigured = appPreferences.isBudgetMonthConfigured(profileId, previousLabel)
-                    val previousBase = when {
-                        previousConfigured -> previousBaseStored ?: 0L
-                        activeBudgetMonth == previousLabel ->
-                            previousBaseStored?.takeIf { it > 0L }
-                                ?: limits.firstOrNull { it.category == null }?.limitMinor?.takeIf { it > 0L }
-                                ?: 0L
-                        else -> previousBaseStored ?: 0L
+                    val earliestRecordedMonth = allExpenses
+                        .mapNotNull { runCatching { YearMonth.parse(it.budgetMonth) }.getOrNull() }
+                        .minOrNull() ?: previousMonth
+                    var monthCursor = earliestRecordedMonth
+                    var priorRemaining = 0L
+                    while (!monthCursor.isAfter(previousMonth)) {
+                        val monthLabel = monthCursor.toString()
+                        val savedCarry = appPreferences.getCarryForward(profileId, monthLabel)
+                        val monthBaseStored = appPreferences.getCycleBaseBudget(profileId, monthLabel)
+                        val monthConfigured = appPreferences.isBudgetMonthConfigured(profileId, monthLabel)
+                        val monthBase = when {
+                            monthConfigured -> monthBaseStored ?: 0L
+                            activeBudgetMonth == monthLabel ->
+                                monthBaseStored?.takeIf { it > 0L }
+                                    ?: limits.firstOrNull { it.category == null }?.limitMinor?.takeIf { it > 0L }
+                                    ?: 0L
+                            else -> monthBaseStored ?: 0L
+                        }
+                        val monthCarry = if (savedCarry != 0L) savedCarry else priorRemaining
+                        val monthExpenses = allExpenses.filter { it.budgetMonth == monthLabel }
+                        val monthIncome = monthExpenses.filter { it.isIncome }.sumOf { it.amountMinor }
+                        val monthMatchedBillIds = billDao.observeMatchedExpenseIds(profileId, monthLabel).first().toSet()
+                        val monthBillSpends = billDao.observeBillSpends(profileId, monthLabel).first()
+                        val monthPaidBillIds = monthBillSpends.mapTo(mutableSetOf()) { it.billId }
+                        val activeBills = billDao.observeBills(profileId).first()
+                        val monthVariableSpent = monthExpenses
+                            .filter { !it.isIncome && it.id !in monthMatchedBillIds }
+                            .sumOf { it.amountMinor }
+                        val monthBillSpent = monthBillSpends.sumOf { it.paidAmountMinor }
+                        val monthReservedBills = activeBills
+                            .filter { it.active && it.id !in monthPaidBillIds }
+                            .sumOf { it.amountMinor }
+                        priorRemaining = monthBase + monthCarry + monthIncome -
+                            monthVariableSpent - monthBillSpent - monthReservedBills
+                        val nextMonth = monthCursor.plusMonths(1)
+                        if (nextMonth == displayedMonth && savedCarry == 0L && priorRemaining != 0L) {
+                            appPreferences.setCarryForward(profileId, cycleMonth, priorRemaining)
+                        }
+                        monthCursor = nextMonth
                     }
-                    val previousCarry = appPreferences.getCarryForward(profileId, previousLabel)
-                    val previousIncome = expenseRepository.observeIncomeTotal(profileId, previousMonth).first()
-                    val previousExpenses = expenseRepository.observeExpensesForBudgetPeriod(profileId, previousMonth).first()
-                    val previousMatchedBillIds = billDao.observeMatchedExpenseIds(profileId, previousLabel).first().toSet()
-                    val previousBillSpends = billDao.observeBillSpends(profileId, previousLabel).first()
-                    val previousPaidBillIds = previousBillSpends.mapTo(mutableSetOf()) { it.billId }
-                    val previousBills = billDao.observeBills(profileId).first()
-                    val previousVariableSpent = previousExpenses
-                        .filter { !it.isIncome && it.id !in previousMatchedBillIds }
-                        .sumOf { it.amountMinor }
-                    val previousBillSpent = previousBillSpends.sumOf { it.paidAmountMinor }
-                    val previousReservedBills = previousBills
-                        .filter { it.active && it.id !in previousPaidBillIds }
-                        .sumOf { it.amountMinor }
-                    val previousRemaining = previousBase + previousCarry + previousIncome -
-                        previousVariableSpent - previousBillSpent - previousReservedBills
-                    if (previousRemaining != 0L) {
-                        carryForward = previousRemaining
-                        appPreferences.setCarryForward(profileId, cycleMonth, previousRemaining)
-                    }
+                    if (carryForward == 0L) carryForward = priorRemaining
                 }
                 val cycleLimits = limits.filter { it.category != null } + com.expensetracker.app.data.model.BudgetLimit(null, baseBudget)
                 val summary = buildMonthlySummary(totals, cycleLimits)
