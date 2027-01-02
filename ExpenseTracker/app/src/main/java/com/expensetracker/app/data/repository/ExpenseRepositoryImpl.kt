@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
@@ -120,9 +121,21 @@ class ExpenseRepositoryImpl(private val expenseDao: ExpenseDao, private val budg
         try {
             if (previousActiveCycle != null) {
                 val previousBase = appPreferences.getCycleBaseBudget(profileId, previousCycleLabel) ?: (budgetLimitDao.getByKey(profileId, OVERALL_BUDGET_KEY)?.limitMinor ?: 0L)
+                val previousCarryForward = appPreferences.getCarryForward(profileId, previousCycleLabel)
                 val previousIncome = expenseDao.getIncomeTotalForBudget(profileId, previousCycleLabel)
                 val previousSpent = expenseDao.getOverallTotalForBudget(profileId, previousCycleLabel)
-                val carryForward = (previousBase + previousIncome - previousSpent).coerceAtLeast(0L)
+                // Carry the actual uncommitted purse forward, not just the original
+                // budget: include any amount carried into the previous cycle and
+                // release only money that was not spent or reserved for unpaid bills.
+                val previousPaidBillIds = billDao.observeBillSpends(profileId, previousCycleLabel)
+                    .first().mapTo(mutableSetOf()) { it.billId }
+                val previousReservedBills = billDao.observeBills(profileId).first()
+                    .filter { it.active && it.id !in previousPaidBillIds }
+                    .sumOf { it.amountMinor }
+                val carryForward = (
+                    previousBase + previousCarryForward + previousIncome -
+                        previousSpent - previousReservedBills
+                    ).coerceAtLeast(0L)
                 appPreferences.setCarryForward(profileId, cycleLabel, carryForward)
                 appPreferences.setCycleBaseBudget(profileId, cycleLabel, 0L)
             } else {
