@@ -12,6 +12,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun ModernHomeScreen(
     onAddSpending: () -> Unit,
+    onEditExpense: (Long) -> Unit,
     onBillsClick: () -> Unit,
     onMonthClick: () -> Unit,
     onOpenTransactions: () -> Unit,
@@ -48,6 +49,8 @@ fun ModernHomeScreen(
         onPreviousMonth = viewModel::onPreviousMonth,
         onNextMonth = viewModel::onNextMonth,
         onAddExpense = onAddSpending,
+        onEditExpense = onEditExpense,
+        onDeleteExpense = viewModel::onDeleteExpense,
         onOpenBills = onBillsClick,
         onOpenBudget = { showBudgetManager = true },
         onOpenTransactions = onOpenTransactions,
