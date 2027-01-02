@@ -102,7 +102,44 @@ class DashboardViewModel(
                             ?: 0L
                     else -> 0L
                 }
-                val carryForward = appPreferences.getCarryForward(profileId, cycleMonth)
+                var carryForward = appPreferences.getCarryForward(profileId, cycleMonth)
+                // Calendar-month rollover is automatic: when this month has no
+                // explicitly saved carry-forward, derive it from the previous
+                // month's actual available purse and persist it for later months.
+                if (carryForward == 0L) {
+                    val previousMonth = displayedMonth.minusMonths(1)
+                    val previousLabel = previousMonth.toString()
+                    val previousBaseStored = appPreferences.getCycleBaseBudget(profileId, previousLabel)
+                    val previousConfigured = appPreferences.isBudgetMonthConfigured(profileId, previousLabel)
+                    val previousBase = when {
+                        previousConfigured -> previousBaseStored ?: 0L
+                        activeBudgetMonth == previousLabel ->
+                            previousBaseStored?.takeIf { it > 0L }
+                                ?: limits.firstOrNull { it.category == null }?.limitMinor?.takeIf { it > 0L }
+                                ?: 0L
+                        else -> previousBaseStored ?: 0L
+                    }
+                    val previousCarry = appPreferences.getCarryForward(profileId, previousLabel)
+                    val previousIncome = expenseRepository.observeIncomeTotal(profileId, previousMonth).first()
+                    val previousExpenses = expenseRepository.observeExpensesForBudgetPeriod(profileId, previousMonth).first()
+                    val previousMatchedBillIds = billDao.observeMatchedExpenseIds(profileId, previousLabel).first().toSet()
+                    val previousBillSpends = billDao.observeBillSpends(profileId, previousLabel).first()
+                    val previousPaidBillIds = previousBillSpends.mapTo(mutableSetOf()) { it.billId }
+                    val previousBills = billDao.observeBills(profileId).first()
+                    val previousVariableSpent = previousExpenses
+                        .filter { !it.isIncome && it.id !in previousMatchedBillIds }
+                        .sumOf { it.amountMinor }
+                    val previousBillSpent = previousBillSpends.sumOf { it.paidAmountMinor }
+                    val previousReservedBills = previousBills
+                        .filter { it.active && it.id !in previousPaidBillIds }
+                        .sumOf { it.amountMinor }
+                    val previousRemaining = previousBase + previousCarry + previousIncome -
+                        previousVariableSpent - previousBillSpent - previousReservedBills
+                    if (previousRemaining != 0L) {
+                        carryForward = previousRemaining
+                        appPreferences.setCarryForward(profileId, cycleMonth, previousRemaining)
+                    }
+                }
                 val cycleLimits = limits.filter { it.category != null } + com.expensetracker.app.data.model.BudgetLimit(null, baseBudget)
                 val summary = buildMonthlySummary(totals, cycleLimits)
                 val matchedBillIds = matchedBillExpenseIds.toSet()
