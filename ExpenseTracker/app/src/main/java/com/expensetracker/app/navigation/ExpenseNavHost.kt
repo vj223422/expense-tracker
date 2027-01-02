@@ -79,6 +79,7 @@ fun ExpenseTrackerApp(notificationNavigationRequest: Long = 0L, notificationNavi
                     composable(Destination.Dashboard.route) {
                         ModernHomeScreen(
                             onAddSpending = { nav.navigate(Destination.AddExpense.routeForAdd()) },
+                            onEditExpense = { nav.navigate(Destination.AddExpense.routeForEdit(it)) },
                             onBillsClick = { nav.navigate(Destination.Bills.route) },
                             onMonthClick = { nav.navigate(Destination.Transactions.route) },
                             onOpenTransactions = { nav.navigate(Destination.Transactions.route) },
