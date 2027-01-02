@@ -18,6 +18,9 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
@@ -62,6 +65,8 @@ fun CalendarFirstHomeContent(
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onAddExpense: () -> Unit,
+    onEditExpense: (Long) -> Unit,
+    onDeleteExpense: suspend (Expense) -> Boolean,
     onOpenBills: () -> Unit,
     onOpenBudget: () -> Unit,
     onOpenTransactions: () -> Unit,
@@ -160,7 +165,7 @@ fun CalendarFirstHomeContent(
             }
             if (selectedTab == "Transactions") {
                 if (selectedTransactions.isEmpty()) EmptyDayMessage("No transactions recorded on this date", secondaryText, cardBackground)
-                else selectedTransactions.forEach { ExpenseDayRow(it, cardBackground, primaryText, secondaryText) }
+                else selectedTransactions.forEach { expense -> ExpenseDayRow(expense, cardBackground, primaryText, secondaryText, onEdit = { onEditExpense(expense.id) }, onDelete = { onDeleteExpense(expense) }) }
             } else {
                 if (billsForDate.isEmpty()) EmptyDayMessage("No bills due on this date", secondaryText, cardBackground)
                 else billsForDate.forEach { BillDayRow(it, cardBackground, primaryText, secondaryText) }
@@ -440,14 +445,24 @@ private fun SectionHeading(title: String, amount: String, primary: Color, second
 }
 
 @Composable
-private fun ExpenseDayRow(expense: Expense, background: Color, primary: Color, secondary: Color) {
+private fun ExpenseDayRow(
+    expense: Expense,
+    background: Color,
+    primary: Color,
+    secondary: Color,
+    onEdit: () -> Unit,
+    onDelete: suspend () -> Boolean,
+) {
+    var menuExpanded by remember(expense.id) { mutableStateOf(false) }
+    var confirmDelete by remember(expense.id) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
         shape = RoundedCornerShape(15.dp),
         color = background,
         shadowElevation = 1.dp,
     ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(expense.note.ifBlank { expense.category.displayName }, color = primary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(expense.category.displayName, color = secondary, fontSize = 12.sp)
@@ -457,7 +472,38 @@ private fun ExpenseDayRow(expense: Expense, background: Color, primary: Color, s
                 color = if (expense.isIncome) ExpenseOrange else primary,
                 fontWeight = FontWeight.Bold,
             )
+            Box {
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "Transaction actions", tint = secondary)
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Edit") },
+                        leadingIcon = { Icon(Icons.Default.Edit, null) },
+                        onClick = { menuExpanded = false; onEdit() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Delete") },
+                        leadingIcon = { Icon(Icons.Default.Delete, null) },
+                        onClick = { menuExpanded = false; confirmDelete = true },
+                    )
+                }
+            }
         }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete transaction?") },
+            text = { Text("This will permanently remove this transaction from your records.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    scope.launch { onDelete() }
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        )
     }
 }
 
