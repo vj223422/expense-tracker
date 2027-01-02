@@ -131,8 +131,8 @@ fun CalendarFirstHomeContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HomeKpiCard("Balance", state.remainingMinor.formatAsPreciseBalance(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true, onClick = { showBalanceDetails = true })
-                HomeKpiCard("Expenses", state.totalSpentMinor.formatAsCurrency(), Icons.Default.ShoppingCart, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
-                HomeKpiCard("Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.ReceiptLong, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
+                HomeKpiCard("Expenses", state.totalSpentMinor.formatAsCurrency(), Icons.Default.ShoppingCart, primaryText, secondaryText, cardBackground, Modifier.weight(1f), onClick = onAddExpense)
+                HomeKpiCard("Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.ReceiptLong, primaryText, secondaryText, cardBackground, Modifier.weight(1f), onClick = onOpenBills)
             }
             CalendarMonthCard(
                 month = state.yearMonth, selectedDate = selectedDate, expenseDates = state.daysWithTransactions,
