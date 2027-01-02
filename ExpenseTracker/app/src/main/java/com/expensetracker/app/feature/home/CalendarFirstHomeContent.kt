@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.expensetracker.app.core.designsystem.ThemeModeSwitch
 import com.expensetracker.app.core.util.formatAsCurrency
+import com.expensetracker.app.core.util.formatAsPreciseBalance
 import com.expensetracker.app.data.prefs.ThemeMode
 import com.expensetracker.app.data.model.Expense
 import com.expensetracker.app.feature.bills.BillRow
@@ -129,7 +130,7 @@ fun CalendarFirstHomeContent(
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HomeKpiCard("Balance", state.remainingMinor.formatAsCurrency(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true, onClick = { showBalanceDetails = true })
+                HomeKpiCard("Balance", state.remainingMinor.formatAsPreciseBalance(), Icons.Default.AccountBalanceWallet, primaryText, secondaryText, cardBackground, Modifier.weight(1f), highlighted = true, onClick = { showBalanceDetails = true })
                 HomeKpiCard("Expenses", state.totalSpentMinor.formatAsCurrency(), Icons.Default.ShoppingCart, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
                 HomeKpiCard("Bills", bills.totalMinor.formatAsCurrency(), Icons.Default.ReceiptLong, primaryText, secondaryText, cardBackground, Modifier.weight(1f))
             }
