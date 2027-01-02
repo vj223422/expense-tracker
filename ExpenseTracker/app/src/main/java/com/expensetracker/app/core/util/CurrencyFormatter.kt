@@ -41,6 +41,30 @@ fun Long.formatAsCurrency(): String {
     }
 }
 
+/**
+ * Higher-precision compact amount for the dashboard balance KPI. Four decimal
+ * places in lakh/crore notation avoid the visible mismatch caused by rounding
+ * a balance such as ₹1,17,591.11 to ₹1.18L.
+ */
+fun Long.formatAsPreciseBalance(): String {
+    val amount = BigDecimal.valueOf(this).movePointLeft(2)
+    val absolute = amount.abs()
+    val (divisor, suffix) = when {
+        absolute >= BigDecimal("10000000") -> BigDecimal("10000000") to "Cr"
+        absolute >= BigDecimal("100000") -> BigDecimal("100000") to "L"
+        absolute >= BigDecimal("10000") -> BigDecimal("1000") to "K"
+        else -> null to ""
+    }
+    if (divisor == null) {
+        return NumberFormat.getCurrencyInstance(Locale("en", "IN")).apply {
+            minimumFractionDigits = 2
+            maximumFractionDigits = 2
+        }.format(amount)
+    }
+    val compact = amount.divide(divisor, 4, RoundingMode.HALF_UP)
+    return "₹" + String.format(Locale.US, "%.4f", compact) + suffix
+}
+
 /** Plain "1234.50" — no currency symbol/grouping — for prefilling an editable amount field;
  * round-trips through [parseAmountToMinorUnits] (which also expects a bare '.'-decimal string). */
 fun Long.toAmountInputText(): String = String.format(Locale.US, "%.2f", this / 100.0)
